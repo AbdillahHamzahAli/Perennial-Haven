@@ -1,15 +1,14 @@
 import { Link } from 'react-router-dom';
 import { CATEGORY_LIST, getProductsByCategory } from '../../data/products';
 import { MediaPlaceholder } from '../common/MediaPlaceholder';
-import './FeaturedCollections.css';
 import { container, textLink } from '../../styles/ui';
 
 export function FeaturedCollections() {
   return (
-    <section className="featured-collections" aria-labelledby="featured-collections-heading">
+    <section className="py-section-lg" aria-labelledby="featured-collections-heading">
       <div className={container}>
-        <div className="featured-collections__header">
-          <h2 id="featured-collections-heading" className="featured-collections__title">
+        <div className="mb-[clamp(1.75rem,3.5vw,2.75rem)] flex flex-wrap items-baseline justify-between gap-x-6 gap-y-3">
+          <h2 id="featured-collections-heading" className="text-h2">
             Collections
           </h2>
           <Link to="/collections" className={textLink}>
@@ -17,15 +16,15 @@ export function FeaturedCollections() {
           </Link>
         </div>
 
-        <div className="featured-collections__grid">
+        <div className="grid grid-cols-[1fr] gap-x-[clamp(1.25rem,2.5vw,2rem)] gap-y-[clamp(2rem,3.5vw,2.5rem)] sm:grid-cols-2 min-[62rem]:grid-cols-3">
           {CATEGORY_LIST.map((category) => {
             const count = getProductsByCategory(category.id).length;
 
             return (
-              <article key={category.id} className="collection-plate">
+              <article key={category.id} className="flex min-w-0 flex-col">
                 <Link
                   to={`/collections?category=${category.id}`}
-                  className="collection-plate__media-link"
+                  className="block [text-decoration:none]"
                   aria-label={`View ${category.label} collection`}
                 >
                   <MediaPlaceholder
@@ -37,15 +36,15 @@ export function FeaturedCollections() {
                   />
                 </Link>
 
-                <div className="collection-plate__body">
-                  <div className="collection-plate__heading-row">
-                    <h3 className="collection-plate__title">{category.label}</h3>
-                    <span className="collection-plate__count">{count} items</span>
+                <div className="flex flex-col gap-[0.45rem] pt-[1.1rem]">
+                  <div className="flex items-baseline justify-between gap-4">
+                    <h3 className="text-h3 text-forest">{category.label}</h3>
+                    <span className="shrink-0 text-sm text-brown">{count} items</span>
                   </div>
-                  <p className="collection-plate__summary">{category.summary}</p>
+                  <p className="text-sm leading-[1.6] text-ink">{category.summary}</p>
                   <Link
                     to={`/collections?category=${category.id}`}
-                    className={`${textLink} collection-plate__link`}
+                    className={`${textLink} mt-[0.15rem] self-start`}
                   >
                     View {category.label}
                   </Link>
