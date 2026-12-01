@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import './NotFoundPage.css';
 import { button, containerNarrow, pageHeader } from '../styles/ui';
 
 export function NotFoundPage() {
@@ -9,13 +8,13 @@ export function NotFoundPage() {
   }, []);
 
   return (
-    <section className="not-found">
+    <section className="pt-[calc(var(--spacing-nav)+clamp(3rem,6vw,5rem))] pb-section-lg">
       <div className={containerNarrow}>
         <h1 className={pageHeader.title}>Page not found</h1>
-        <p className="not-found__text">
+        <p className="mt-4 mb-7 text-brown">
           The page you requested does not exist in the PerennialHaven catalogue.
         </p>
-        <div className="not-found__actions">
+        <div className="flex flex-wrap gap-3">
           <Link to="/" className={button.primary}>
             Return Home
           </Link>
