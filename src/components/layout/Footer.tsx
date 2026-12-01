@@ -1,40 +1,39 @@
 import { Link } from 'react-router-dom';
-import './Footer.css';
 import { container } from '../../styles/ui';
 
 export function Footer() {
   return (
-    <footer className="footer">
-      <div className={`${container} footer__inner`}>
-        <div className="footer__identity">
-          <p className="footer__brand">PerennialHaven</p>
-          <p className="footer__note">Digital flower catalogue for browsing collections and 3D bouquet views.</p>
+    <footer className="mt-auto border-t border-rule bg-ivory pt-[clamp(2.5rem,5vw,3.75rem)] pb-[clamp(4.75rem,7vw,5.25rem)]">
+      <div className={`${container} flex flex-col gap-7 md:flex-row md:items-end md:justify-between`}>
+        <div className="flex flex-col gap-[0.45rem]">
+          <p className="font-display text-[1.5rem] leading-[1.1] font-medium text-forest">PerennialHaven</p>
+          <p className="max-w-[42ch] text-sm text-brown">Digital flower catalogue for browsing collections and 3D bouquet views.</p>
         </div>
 
-        <nav className="footer__nav" aria-label="Footer navigation">
-          <ul className="footer__list">
+        <nav aria-label="Footer navigation">
+          <ul className="flex flex-wrap gap-x-6 gap-y-2">
             <li>
-              <Link to="/" className="footer__link">
+              <Link to="/" className="inline-flex min-h-11 items-center text-sm text-ink no-underline decoration-auto transition-[color] hover:text-forest hover:underline">
                 Home
               </Link>
             </li>
             <li>
-              <Link to="/collections" className="footer__link">
+              <Link to="/collections" className="inline-flex min-h-11 items-center text-sm text-ink no-underline decoration-auto transition-[color] hover:text-forest hover:underline">
                 Collections
               </Link>
             </li>
             <li>
-              <Link to="/3d" className="footer__link">
+              <Link to="/3d" className="inline-flex min-h-11 items-center text-sm text-ink no-underline decoration-auto transition-[color] hover:text-forest hover:underline">
                 3D Experience
               </Link>
             </li>
             <li>
-              <Link to="/gallery" className="footer__link">
+              <Link to="/gallery" className="inline-flex min-h-11 items-center text-sm text-ink no-underline decoration-auto transition-[color] hover:text-forest hover:underline">
                 Gallery
               </Link>
             </li>
             <li>
-              <Link to="/about" className="footer__link">
+              <Link to="/about" className="inline-flex min-h-11 items-center text-sm text-ink no-underline decoration-auto transition-[color] hover:text-forest hover:underline">
                 About
               </Link>
             </li>
