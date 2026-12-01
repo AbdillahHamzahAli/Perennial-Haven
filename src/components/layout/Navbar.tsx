@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import './Navbar.css';
 import { container } from '../../styles/ui';
 
 interface NavItem {
@@ -57,22 +56,28 @@ export function Navbar() {
 
   return (
     <header
-      className={`navbar ${isOverlay ? 'navbar--overlay' : 'navbar--solid'}`}
+      className={`fixed top-0 right-0 left-0 z-100 border-b transition-[background-color,border-color] ${
+        isOverlay ? 'border-[rgba(41,79,63,0.14)] bg-transparent' : 'border-rule bg-ivory'
+      }`}
       data-nav-mode={isOverlay ? 'overlay' : 'solid'}
     >
-      <div className={`${container} navbar__inner`}>
+      <div className={`${container} flex min-h-nav items-center justify-between gap-6`}>
         {/* Logo slot intentionally left blank until the official PerennialHaven logo is provided */}
-        <div className="navbar__logo-slot" data-logo-slot="empty" aria-hidden="true" />
+        <div className="h-8 w-24 shrink-0" data-logo-slot="empty" aria-hidden="true" />
 
-        <nav className="navbar__desktop" aria-label="Primary navigation">
-          <ul className="navbar__list">
+        <nav className="hidden md:block" aria-label="Primary navigation">
+          <ul className="flex items-center gap-[clamp(1.25rem,2.5vw,2.25rem)]">
             {NAV_ITEMS.map((item) => (
               <li key={item.to}>
                 <NavLink
                   to={item.to}
                   end={item.end}
                   className={({ isActive }) =>
-                    `navbar__link ${isActive ? 'navbar__link--active' : ''}`
+                    `relative inline-flex min-h-11 items-center py-1 text-sm no-underline transition-[color] ${
+                      isActive
+                        ? "font-medium text-forest after:absolute after:right-0 after:bottom-[0.55rem] after:left-0 after:h-[1.5px] after:bg-forest after:content-['']"
+                        : 'font-normal text-ink hover:text-forest'
+                    }`
                   }
                 >
                   {item.label}
@@ -85,7 +90,7 @@ export function Navbar() {
         <button
           ref={toggleBtnRef}
           type="button"
-          className="navbar__menu-btn"
+          className="inline-flex min-h-11 min-w-18 items-center justify-center rounded-sm border border-forest bg-transparent px-4 py-2 text-sm font-medium text-forest transition-[background-color,color] hover:bg-forest hover:text-ivory active:bg-forest-hover active:text-ivory md:hidden"
           aria-expanded={menuOpen}
           aria-controls="mobile-navigation"
           onClick={() => setMenuOpen((prev) => !prev)}
@@ -96,19 +101,23 @@ export function Navbar() {
 
       <nav
         id="mobile-navigation"
-        className={`navbar__mobile ${menuOpen ? 'navbar__mobile--open' : ''}`}
+        className="border-b border-rule bg-ivory [box-shadow:var(--shadow-subtle)] md:hidden"
         aria-label="Mobile navigation"
         hidden={!menuOpen}
       >
         <div className={container}>
-          <ul className="navbar__mobile-list">
+          <ul className="flex flex-col gap-1 pt-3 pb-5">
             {NAV_ITEMS.map((item) => (
               <li key={item.to}>
                 <NavLink
                   to={item.to}
                   end={item.end}
                   className={({ isActive }) =>
-                    `navbar__mobile-link ${isActive ? 'navbar__mobile-link--active' : ''}`
+                    `flex min-h-12 items-center border-b px-1 py-2 font-display text-[1.5rem] no-underline ${
+                      isActive
+                        ? 'border-forest font-semibold text-forest'
+                        : 'border-[rgba(41,79,63,0.12)] text-ink hover:text-forest active:text-forest'
+                    }`
                   }
                 >
                   {item.label}
