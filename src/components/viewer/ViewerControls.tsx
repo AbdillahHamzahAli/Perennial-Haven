@@ -1,4 +1,3 @@
-import './ViewerControls.css';
 import { button } from '../../styles/ui';
 
 export interface ViewerControlsProps {
@@ -11,6 +10,8 @@ export interface ViewerControlsProps {
   onToggleFullscreen: () => void;
 }
 
+const controlButton = `${button.ghost} px-[0.95rem]! py-2!`;
+
 export function ViewerControls({
   disabled,
   canFullscreen,
@@ -21,11 +22,15 @@ export function ViewerControls({
   onToggleFullscreen,
 }: ViewerControlsProps) {
   return (
-    <div className="viewer-controls" role="toolbar" aria-label="3D viewer controls">
-      <div className="viewer-controls__group">
+    <div
+      className="flex flex-wrap items-center justify-between gap-[0.65rem] border-t border-rule bg-ivory px-4 py-[0.85rem]"
+      role="toolbar"
+      aria-label="3D viewer controls"
+    >
+      <div className="flex flex-wrap gap-[0.65rem]">
         <button
           type="button"
-          className={`${button.ghost} viewer-controls__btn`}
+          className={controlButton}
           onClick={onZoomIn}
           disabled={disabled}
           aria-label="Zoom in on 3D model"
@@ -34,7 +39,7 @@ export function ViewerControls({
         </button>
         <button
           type="button"
-          className={`${button.ghost} viewer-controls__btn`}
+          className={controlButton}
           onClick={onZoomOut}
           disabled={disabled}
           aria-label="Zoom out from 3D model"
@@ -43,7 +48,7 @@ export function ViewerControls({
         </button>
         <button
           type="button"
-          className={`${button.ghost} viewer-controls__btn`}
+          className={controlButton}
           onClick={onReset}
           disabled={disabled}
         >
@@ -54,7 +59,7 @@ export function ViewerControls({
       {canFullscreen ? (
         <button
           type="button"
-          className={`${button.ghost} viewer-controls__btn`}
+          className={controlButton}
           onClick={onToggleFullscreen}
           disabled={disabled}
           aria-pressed={isFullscreen}
