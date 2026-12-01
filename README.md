@@ -1,58 +1,50 @@
-# PerennialHaven — Interactive 3D Flower Catalogue
+# PerennialHaven
 
-Website katalog digital interaktif untuk **PerennialHaven** yang menyajikan koleksi rangkaian bunga beserta pengalaman eksplorasi model buket 3D secara langsung di browser menggunakan **Three.js**.
+![React](https://img.shields.io/badge/React-19.1-61DAFB?style=for-the-badge&logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-6.3-646CFF?style=for-the-badge&logo=vite&logoColor=white)
+![Three.js](https://img.shields.io/badge/Three.js-0.187-000000?style=for-the-badge&logo=threedotjs&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
+![React Router](https://img.shields.io/badge/React_Router-7.6-CA4245?style=for-the-badge&logo=reactrouter&logoColor=white)
 
-> **Catatan Ruang Lingkup:** Proyek ini adalah website katalog visual (*showcase*), **bukan** platform e-commerce. Tidak terdapat fitur keranjang belanja, checkout, pembayaran, akun pengguna, maupun pemesanan online.
-
----
-
-## Ringkasan Proyek
-
-PerennialHaven mengubah katalog statis PDF (`docs/Perennial-Haven-Product-Catalogue.pdf`) menjadi pengalaman web editorial yang minimalis dan interaktif:
-
-- **Landing Page (`/`):** Hero 3D full-bleed (cabang sakura prosedural / `.glb` opsional), pengenalan brand, ringkasan 3 kategori utama, highlight pengalaman 3D, pratinjau galeri, dan ringkasan tentang PerennialHaven.
-- **Katalog Produk (`/collections` & `/collections/:slug`):** Daftar 10 produk resmi dalam 3 kategori (**Bouquet**, **Single**, **Gift**), dilengkapi filter kategori yang tersinkronisasi dengan URL query (`?category=...`) serta halaman detail masing-masing produk.
-- **3D Viewer Interaktif (`/3d` & `/3d/:slug`):** Menampilkan model 3D untuk seluruh 10 produk dengan kontrol orbit 360° (`Zoom In`, `Zoom Out`, `Reset View`, `Fullscreen`). Mendukung file `.glb`/`.gltf` eksternal dengan fallback otomatis ke model 3D prosedural Three.js (`src/lib/proceduralFlowers.ts`).
-- **Galeri & Tentang (`/gallery` & `/about`):** Etalase 10 kategori rangkaian bunga tanpa harga serta informasi profil PerennialHaven.
-- **Aksesibilitas & Efek Visual:** Mendukung navigasi keyboard, indikator fokus kontras tinggi, `prefers-reduced-motion: reduce`, dan efek kelopak sakura jatuh dengan tombol jeda (`Pause Petals`).
+Website katalog digital interaktif untuk **PerennialHaven** yang menyajikan koleksi rangkaian bunga beserta pengalaman eksplorasi model buket 3D secara langsung di browser menggunakan **Three.js**. Proyek ini mengubah katalog statis PDF (`docs/Perennial-Haven-Product-Catalogue.pdf`) menjadi pengalaman web editorial yang minimalis dan interaktif.
 
 ---
 
-## Tech Stack
+## Table of Contents
 
-| Lapisan | Teknologi |
-|---|---|
-| UI Framework | React `19.1.0` + React DOM `19.1.0` |
-| Routing | React Router DOM `7.6.0` |
-| Bahasa | TypeScript `5.8.3` (`strict` mode) |
-| Bundler & Dev Server | Vite `6.3.5` + `@vitejs/plugin-react` |
-| 3D Engine | Three.js `0.187.0` (`OrbitControls`, `GLTFLoader`, `RoomEnvironment`) |
-| Styling | Tailwind CSS v4 (`@tailwindcss/vite`). Design token di `@theme` pada `src/index.css`, primitif bersama di `src/styles/ui.ts` |
+- [Installation Instructions](#installation-instructions)
+- [Usage Guide](#usage-guide)
+  - [Perintah yang Tersedia](#perintah-yang-tersedia)
+  - [Menambahkan Aset & Model 3D](#menambahkan-aset--model-3d)
+- [Features](#features)
+- [Contributing](#contributing)
 
 ---
 
-## Prasyarat
+## Installation Instructions
 
-- **Node.js** (disarankan v18+ atau v20+)
+### Prasyarat
+
+- **Node.js** v18+ (disarankan v20+)
 - **npm** (bawaan Node.js)
 
----
+### Langkah Instalasi
 
-## Cara Menjalankan Proyek
+1. **Clone repositori:**
 
-Pastikan kamu berada di dalam folder root repositori (`Perennial-Haven`):
+   ```bash
+   git clone https://github.com/AbdillahHamzahAli/Perennial-Haven.git
+   cd Perennial-Haven
+   ```
 
-```bash
-cd Perennial-Haven
-```
-
-1. **Instal dependensi:**
+2. **Instal dependensi:**
 
    ```bash
    npm install
    ```
 
-2. **Jalankan server development:**
+3. **Jalankan server development:**
 
    ```bash
    npm run dev
@@ -60,79 +52,65 @@ cd Perennial-Haven
 
    Buka URL lokal yang ditampilkan Vite di terminal (umumnya `http://localhost:5173`).
 
-3. **Perintah lainnya:**
-
-   | Perintah | Fungsi |
-   |---|---|
-   | `npm run typecheck` | Memeriksa tipe TypeScript (`tsc --noEmit`) tanpa menghasilkan output build |
-   | `npm run build` | Menjalankan typecheck lalu mem-build aplikasi produksi ke folder `dist/` |
-   | `npm run preview` | Menjalankan preview lokal dari hasil build `dist/` |
-
 ---
 
-## Struktur Folder
+## Usage Guide
 
-```text
-Perennial-Haven/
-├── docs/                                  # Dokumentasi produk, desain, arsitektur, & worklog
-├── public/
-│   ├── images/                            # Aset foto produk (products/) & galeri (gallery/)
-│   └── models/                            # Tempat file model 3D (.glb/.gltf) opsional
-├── src/
-│   ├── components/
-│   │   ├── catalogue/                     # CategoryFilter, ProductCard, ProductGrid
-│   │   ├── common/                        # MediaPlaceholder, PetalOverlay, RevealSection
-│   │   ├── home/                          # Section landing page (HeroSection, FeaturedCollections, dll.)
-│   │   ├── layout/                        # Layout, Navbar, Footer
-│   │   └── viewer/                        # ModelViewer (Three.js), ViewerControls, ViewerFallback
-│   ├── data/
-│   │   ├── gallery.ts                     # Data 10 kategori galeri
-│   │   └── products.ts                    # Data terpusat 10 produk, HERO_MEDIA, & kategori
-│   ├── lib/
-│   │   └── proceduralFlowers.ts           # Generator model 3D prosedural Three.js untuk 10 produk
-│   ├── pages/                             # HomePage, CollectionsPage, ProductDetailPage, ViewerPage, GalleryPage, AboutPage, NotFoundPage
-│   ├── styles/                            # Design tokens & stylesheet global
-│   ├── App.tsx                            # Konfigurasi routing & lazy loading ViewerPage
-│   └── main.tsx                           # Entry point React
-├── index.html
-├── package.json
-├── tsconfig.json
-└── vite.config.ts
-```
+### Perintah yang Tersedia
 
----
-
-## Rute Halaman
-
-| Rute | Halaman |
+| Perintah | Fungsi |
 |---|---|
-| `/` | Landing page (Home) |
-| `/collections` | Katalog produk dengan filter `?category=bouquet\|single\|gift` |
-| `/collections/:slug` | Detail produk berdasarkan slug |
-| `/3d` | 3D Viewer (menampilkan produk pertama + switcher 10 produk) |
-| `/3d/:slug` | 3D Viewer untuk produk tertentu |
-| `/gallery` | Galeri kategori rangkaian bunga |
-| `/about` | Informasi tentang PerennialHaven |
+| `npm run dev` | Menjalankan server development Vite dengan hot reload |
+| `npm run typecheck` | Memeriksa tipe TypeScript (`tsc --noEmit`) tanpa menghasilkan output build |
+| `npm run build` | Menjalankan typecheck lalu mem-build aplikasi produksi ke folder `dist/` |
+| `npm run preview` | Menjalankan preview lokal dari hasil build `dist/` |
 
----
+### Menambahkan Aset & Model 3D
 
-## Aset & Model 3D
-
-- **Foto Produk & Galeri:** Disimpan di `public/images/products/` dan `public/images/gallery/`, lalu dihubungkan melalui `src/data/products.ts` dan `src/data/gallery.ts`.
+- **Foto Produk & Galeri:** Simpan di `public/images/products/` dan `public/images/gallery/`, lalu hubungkan melalui `src/data/products.ts` dan `src/data/gallery.ts`.
 - **Model 3D Eksternal (`.glb` / `.gltf`):** Letakkan file model di `public/models/` (lihat panduan di `public/models/README.md`) dan isi properti `modelSrc` pada item terkait di `src/data/products.ts` atau `HERO_MEDIA.modelSrc`.
 - **Fallback 3D Prosedural:** Apabila `modelSrc` belum diisi, `ModelViewer` otomatis merender model 3D prosedural dari `src/lib/proceduralFlowers.ts`, dan `HeroSection` merender cabang sakura 3D prosedural.
 
 ---
 
-## Dokumentasi Lengkap (`docs/`)
+## Features
 
-| File | Isi |
-|---|---|
-| [`docs/PRD.md`](docs/PRD.md) | Tujuan produk, ruang lingkup, pengguna, kebutuhan fungsional/nonfungsional, dan kriteria penerimaan |
-| [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) | Arah visual, warna, tipografi, spacing, komponen, dan aturan gambar |
-| [`docs/INFORMATION_ARCHITECTURE.md`](docs/INFORMATION_ARCHITECTURE.md) | Struktur halaman, navigasi, dan alur pengguna |
-| [`docs/TECHNICAL_SPEC.md`](docs/TECHNICAL_SPEC.md) | Arsitektur frontend, Three.js, routing, dan integrasi aset 3D |
-| [`docs/CONTENT_AND_CATALOG.md`](docs/CONTENT_AND_CATALOG.md) | Data katalog berdasarkan PDF resmi PerennialHaven |
-| [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md) | Urutan implementasi dan checklist pengerjaan |
-| [`docs/AGENTS.md`](docs/AGENTS.md) | Instruksi kerja wajib untuk AI coding agent |
-| [`docs/WORKLOG.md`](docs/WORKLOG.md) | Catatan implementasi, peta file, dan progres pengerjaan |
+- **Landing Page Editorial**
+- **Katalog Produk**
+- **3D Viewer Interaktif**
+- **Galeri & Tentang**
+- **Aksesibilitas**
+- **Efek Visual**
+- **Performa**
+
+---
+
+## Contributing
+
+Kontribusi sangat terbuka! Ikuti alur berikut:
+
+1. **Fork** repositori ini, lalu clone hasil fork ke komputer kamu.
+2. **Buat branch baru** dari `dev`:
+
+   ```bash
+   git checkout dev
+   git checkout -b feat/nama-fitur
+   ```
+
+3. **Lakukan perubahan.** Patuhi pedoman di [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) dan [`docs/AGENTS.md`](docs/AGENTS.md), gunakan design token Tailwind yang sudah ada, dan perbarui [`docs/WORKLOG.md`](docs/WORKLOG.md) bila relevan.
+4. **Pastikan build lolos** sebelum commit:
+
+   ```bash
+   npm run build
+   ```
+
+5. **Commit** menggunakan format [Conventional Commits](https://www.conventionalcommits.org/):
+
+   ```text
+   feat(viewer): tambah kontrol rotasi otomatis
+   fix(catalogue): perbaiki filter kategori kosong
+   refactor(home): migrasi HeroSection ke Tailwind
+   docs: perbarui README
+   ```
+
+6. **Push** branch kamu dan buka **Pull Request** ke branch `dev` dengan deskripsi singkat perubahan dan screenshot bila mengubah tampilan.
