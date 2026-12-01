@@ -1,0 +1,40 @@
+.gallery-preview {
+  padding-block: var(--section-py-lg);
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.gallery-preview__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin-bottom: clamp(1.75rem, 3.5vw, 2.5rem);
+}
+
+.gallery-preview__title {
+  font-size: var(--text-h2);
+}
+
+.gallery-preview__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.25rem, 2.5vw, 1.75rem);
+}
+
+.gallery-preview__item {
+  margin: 0;
+  min-width: 0;
+}
+
+.gallery-preview__caption {
+  margin-top: 0.7rem;
+  font-size: var(--text-sm);
+  color: var(--color-brown);
+}
+
+@media (min-width: 60rem) {
+  .gallery-preview__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

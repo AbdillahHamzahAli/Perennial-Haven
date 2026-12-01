@@ -1,0 +1,431 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type * as ThreeNamespace from 'three';
+import type { OrbitControls as OrbitControlsType } from 'three/examples/jsm/controls/OrbitControls.js';
+import { ViewerControls } from './ViewerControls';
+import { ViewerFallback } from './ViewerFallback';
+import './ModelViewer.css';
+
+export interface ModelViewerProps {
+  /** Optional external GLB/GLTF asset path (takes priority when supplied). */
+  modelSrc?: string;
+  /** Product slug used to render its sculpted Three.js 3D arrangement when no GLB is supplied. */
+  proceduralSlug?: string;
+  productName?: string;
+}
+
+interface ViewerRuntime {
+  camera: ThreeNamespace.PerspectiveCamera;
+  controls: OrbitControlsType;
+  initialPosition: ThreeNamespace.Vector3;
+  initialTarget: ThreeNamespace.Vector3;
+}
+
+type ViewerStatus = 'empty' | 'loading' | 'ready' | 'error';
+
+function disposeObject3D(root: ThreeNamespace.Object3D, THREE: typeof ThreeNamespace) {
+  root.traverse((node) => {
+    if (!(node instanceof THREE.Mesh)) {
+      return;
+    }
+
+    node.geometry?.dispose();
+
+    const materials = Array.isArray(node.material) ? node.material : [node.material];
+    for (const material of materials) {
+      if (!material) {
+        continue;
+      }
+
+      for (const value of Object.values(material)) {
+        if (value && typeof value === 'object' && 'isTexture' in value && value.isTexture) {
+          (value as ThreeNamespace.Texture).dispose();
+        }
+      }
+      material.dispose();
+    }
+  });
+}
+
+function frameModelInScene(
+  THREE: typeof ThreeNamespace,
+  model: ThreeNamespace.Object3D,
+  scene: ThreeNamespace.Scene,
+  camera: ThreeNamespace.PerspectiveCamera,
+  controls: OrbitControlsType,
+  runtime: ViewerRuntime | null,
+) {
+  const bounds = new THREE.Box3().setFromObject(model);
+  const size = bounds.getSize(new THREE.Vector3());
+  const center = bounds.getCenter(new THREE.Vector3());
+  const maxAxis = Math.max(size.x, size.y, size.z);
+
+  if (maxAxis > 0) {
+    const scaleFactor = 2.25 / maxAxis;
+    model.scale.setScalar(scaleFactor);
+    model.position.sub(center.multiplyScalar(scaleFactor));
+  }
+
+  scene.add(model);
+
+  const framedBox = new THREE.Box3().setFromObject(model);
+  const sphere = framedBox.getBoundingSphere(new THREE.Sphere());
+  const radius = Math.max(sphere.radius, 0.5);
+  const fovRad = THREE.MathUtils.degToRad(camera.fov);
+  const fitDistance = (radius / Math.sin(fovRad / 2)) * 1.15;
+
+  camera.position.set(radius * 0.25, radius * 0.35, fitDistance);
+  camera.near = Math.max(fitDistance / 100, 0.02);
+  camera.far = fitDistance * 20;
+  camera.updateProjectionMatrix();
+
+  controls.target.copy(sphere.center);
+  controls.minDistance = radius * 0.72;
+  controls.maxDistance = radius * 5.5;
+  controls.update();
+
+  if (runtime) {
+    runtime.initialPosition.copy(camera.position);
+    runtime.initialTarget.copy(controls.target);
+  }
+}
+
+export function ModelViewer({ modelSrc, proceduralSlug, productName }: ModelViewerProps) {
+  const wrapperRef = useRef<HTMLDivElement | null>(null);
+  const canvasHostRef = useRef<HTMLDivElement | null>(null);
+  const runtimeRef = useRef<ViewerRuntime | null>(null);
+
+  const hasSource = Boolean(modelSrc || proceduralSlug);
+  const [status, setStatus] = useState<ViewerStatus>(hasSource ? 'loading' : 'empty');
+  const [loadProgress, setLoadProgress] = useState<number | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | undefined>(undefined);
+  const [retryToken, setRetryToken] = useState(0);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  const canFullscreen =
+    typeof document !== 'undefined' && Boolean(document.fullscreenEnabled);
+
+  useEffect(() => {
+    const onFullscreenChange = () => {
+      setIsFullscreen(document.fullscreenElement === wrapperRef.current);
+    };
+
+    document.addEventListener('fullscreenchange', onFullscreenChange);
+    return () => document.removeEventListener('fullscreenchange', onFullscreenChange);
+  }, []);
+
+  useEffect(() => {
+    if (!modelSrc && !proceduralSlug) {
+      setStatus('empty');
+      setLoadProgress(null);
+      setErrorMessage(undefined);
+      runtimeRef.current = null;
+      return;
+    }
+
+    const host = canvasHostRef.current;
+    if (!host) {
+      return;
+    }
+
+    let cancelled = false;
+    let animationFrameId = 0;
+    let resizeObserver: ResizeObserver | null = null;
+    let renderer: ThreeNamespace.WebGLRenderer | null = null;
+    let controls: OrbitControlsType | null = null;
+    let scene: ThreeNamespace.Scene | null = null;
+    let envRenderTarget: ThreeNamespace.WebGLRenderTarget | null = null;
+    let threeLib: typeof ThreeNamespace | null = null;
+
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    setStatus('loading');
+    setLoadProgress(modelSrc ? 0 : null);
+    setErrorMessage(undefined);
+
+    async function initViewer(container: HTMLDivElement) {
+      try {
+        const [THREE, { OrbitControls }, { RoomEnvironment }] = await Promise.all([
+          import('three'),
+          import('three/examples/jsm/controls/OrbitControls.js'),
+          import('three/examples/jsm/environments/RoomEnvironment.js'),
+        ]);
+
+        if (cancelled) {
+          return;
+        }
+
+        threeLib = THREE;
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(0xe7eee0);
+
+        const width = Math.max(container.clientWidth, 300);
+        const height = Math.max(container.clientHeight, 300);
+
+        const camera = new THREE.PerspectiveCamera(40, width / height, 0.05, 200);
+        camera.position.set(0, 1.0, 3.2);
+
+        renderer = new THREE.WebGLRenderer({
+          antialias: true,
+          alpha: false,
+          powerPreference: 'high-performance',
+        });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.setSize(width, height);
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.06;
+
+        // Soft studio IBL reflections for realistic petals, glass, and ribbons
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        envRenderTarget = pmrem.fromScene(new RoomEnvironment(), 0.04);
+        scene.environment = envRenderTarget.texture;
+        scene.environmentIntensity = 0.48;
+        pmrem.dispose();
+
+        container.innerHTML = '';
+        container.appendChild(renderer.domElement);
+
+        // Balanced botanical studio lighting
+        const hemisphereLight = new THREE.HemisphereLight(0xfffeed, 0xc7d6bc, 1.25);
+        scene.add(hemisphereLight);
+
+        const keyLight = new THREE.DirectionalLight(0xfff9f0, 1.48);
+        keyLight.position.set(4, 6, 5);
+        scene.add(keyLight);
+
+        const rimLight = new THREE.DirectionalLight(0xffe9ef, 0.85);
+        rimLight.position.set(-4, 3.5, -4);
+        scene.add(rimLight);
+
+        controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.07;
+        controls.enableRotate = true;
+        controls.enableZoom = true;
+        controls.enablePan = true;
+        controls.screenSpacePanning = true;
+        controls.autoRotate = !prefersReducedMotion;
+        controls.autoRotateSpeed = 0.65;
+        controls.minDistance = 0.6;
+        controls.maxDistance = 14;
+
+        // Stop auto-rotate the moment the visitor grabs or zooms the model
+        const stopAutoRotate = () => {
+          if (controls) {
+            controls.autoRotate = false;
+          }
+        };
+        controls.addEventListener('start', stopAutoRotate);
+
+        const runtime: ViewerRuntime = {
+          camera,
+          controls,
+          initialPosition: camera.position.clone(),
+          initialTarget: controls.target.clone(),
+        };
+        runtimeRef.current = runtime;
+
+        if (modelSrc) {
+          const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js');
+          if (cancelled || !scene || !controls) {
+            return;
+          }
+          const loader = new GLTFLoader();
+          loader.load(
+            modelSrc,
+            (gltf) => {
+              if (cancelled || !scene || !controls) {
+                disposeObject3D(gltf.scene, THREE);
+                return;
+              }
+              frameModelInScene(THREE, gltf.scene, scene, camera, controls, runtime);
+              setLoadProgress(100);
+              setStatus('ready');
+            },
+            (progressEvent) => {
+              if (cancelled) {
+                return;
+              }
+              if (progressEvent.total > 0) {
+                const percent = Math.min(
+                  99,
+                  Math.round((progressEvent.loaded / progressEvent.total) * 100),
+                );
+                setLoadProgress(percent);
+              }
+            },
+            () => {
+              if (cancelled) {
+                return;
+              }
+              setErrorMessage(
+                `Could not load the 3D file at "${modelSrc}". Verify that the GLB/GLTF asset exists and is valid.`,
+              );
+              setStatus('error');
+            },
+          );
+        } else if (proceduralSlug) {
+          const { createProceduralProductModel } = await import('../../lib/proceduralFlowers');
+          if (cancelled || !scene || !controls) {
+            return;
+          }
+          const sculptedModel = createProceduralProductModel(THREE, proceduralSlug);
+          if (!sculptedModel) {
+            setStatus('empty');
+            return;
+          }
+          frameModelInScene(THREE, sculptedModel, scene, camera, controls, runtime);
+          setStatus('ready');
+        }
+
+        resizeObserver = new ResizeObserver((entries) => {
+          const entry = entries[0];
+          if (!entry || !renderer) {
+            return;
+          }
+          const nextWidth = Math.max(Math.floor(entry.contentRect.width), 1);
+          const nextHeight = Math.max(Math.floor(entry.contentRect.height), 1);
+          camera.aspect = nextWidth / nextHeight;
+          camera.updateProjectionMatrix();
+          renderer.setSize(nextWidth, nextHeight);
+        });
+        resizeObserver.observe(container);
+
+        const renderLoop = () => {
+          if (cancelled || !renderer || !scene || !controls) {
+            return;
+          }
+          animationFrameId = window.requestAnimationFrame(renderLoop);
+          if (document.hidden) {
+            return;
+          }
+          controls.update();
+          renderer.render(scene, camera);
+        };
+        renderLoop();
+      } catch {
+        if (!cancelled) {
+          setErrorMessage(
+            'WebGL could not be initialized on this device or browser. Try updating your browser or enabling hardware acceleration.',
+          );
+          setStatus('error');
+        }
+      }
+    }
+
+    void initViewer(host);
+
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(animationFrameId);
+      resizeObserver?.disconnect();
+      controls?.dispose();
+
+      if (scene && threeLib) {
+        disposeObject3D(scene, threeLib);
+      }
+      envRenderTarget?.dispose();
+
+      if (renderer) {
+        renderer.dispose();
+        if (renderer.domElement.parentNode === host) {
+          host.removeChild(renderer.domElement);
+        }
+      }
+
+      runtimeRef.current = null;
+    };
+  }, [modelSrc, proceduralSlug, retryToken]);
+
+  const handleZoom = useCallback((factor: number) => {
+    const runtime = runtimeRef.current;
+    if (!runtime) {
+      return;
+    }
+
+    runtime.controls.autoRotate = false;
+    const offset = runtime.camera.position.clone().sub(runtime.controls.target);
+    const nextLength = offset.length() * factor;
+    const clampedLength = Math.min(
+      Math.max(nextLength, runtime.controls.minDistance),
+      runtime.controls.maxDistance,
+    );
+
+    offset.setLength(clampedLength);
+    runtime.camera.position.copy(runtime.controls.target).add(offset);
+    runtime.controls.update();
+  }, []);
+
+  const handleReset = useCallback(() => {
+    const runtime = runtimeRef.current;
+    if (!runtime) {
+      return;
+    }
+
+    runtime.camera.position.copy(runtime.initialPosition);
+    runtime.controls.target.copy(runtime.initialTarget);
+    runtime.controls.update();
+  }, []);
+
+  const handleToggleFullscreen = useCallback(() => {
+    const element = wrapperRef.current;
+    if (!element || !document.fullscreenEnabled) {
+      return;
+    }
+
+    if (document.fullscreenElement === element) {
+      void document.exitFullscreen().catch(() => undefined);
+    } else {
+      void element.requestFullscreen().catch(() => undefined);
+    }
+  }, []);
+
+  return (
+    <div ref={wrapperRef} className="model-viewer">
+      <div className="model-viewer__stage">
+        {status === 'empty' ? (
+          <ViewerFallback variant="empty" productName={productName} />
+        ) : null}
+
+        {status === 'error' ? (
+          <ViewerFallback
+            variant="error"
+            productName={productName}
+            errorMessage={errorMessage}
+            onRetry={() => setRetryToken((count) => count + 1)}
+          />
+        ) : null}
+
+        <div
+          ref={canvasHostRef}
+          className={`model-viewer__canvas ${
+            status === 'ready' || status === 'loading' ? '' : 'model-viewer__canvas--hidden'
+          }`}
+          aria-label={
+            productName ? `Interactive 3D view of ${productName}` : 'Interactive 3D viewer'
+          }
+        />
+
+        {status === 'loading' ? (
+          <div className="model-viewer__loading" role="status" aria-live="polite">
+            <p className="model-viewer__loading-text">
+              Loading 3D model{loadProgress !== null ? ` (${loadProgress}%)` : '...'}
+            </p>
+          </div>
+        ) : null}
+      </div>
+
+      <ViewerControls
+        disabled={status !== 'ready'}
+        canFullscreen={canFullscreen}
+        isFullscreen={isFullscreen}
+        onZoomIn={() => handleZoom(0.82)}
+        onZoomOut={() => handleZoom(1.22)}
+        onReset={handleReset}
+        onToggleFullscreen={handleToggleFullscreen}
+      />
+    </div>
+  );
+}

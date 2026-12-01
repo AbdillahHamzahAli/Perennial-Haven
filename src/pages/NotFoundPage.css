@@ -1,0 +1,16 @@
+.not-found {
+  padding-top: calc(var(--nav-height) + clamp(3rem, 6vw, 5rem));
+  padding-bottom: var(--section-py-lg);
+}
+
+.not-found__text {
+  margin-top: 1rem;
+  margin-bottom: 1.75rem;
+  color: var(--color-brown);
+}
+
+.not-found__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}

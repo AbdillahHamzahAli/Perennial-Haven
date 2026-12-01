@@ -1,0 +1,31 @@
+.collections-content {
+  padding-block: var(--section-py-md);
+}
+
+.collections-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-bottom: clamp(2rem, 4vw, 3rem);
+}
+
+.collections-toolbar__summary {
+  font-size: var(--text-sm);
+  color: var(--color-brown);
+}
+
+.collections-footnote {
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-rule);
+  font-size: var(--text-sm);
+  color: var(--color-brown);
+}
+
+@media (min-width: 48rem) {
+  .collections-toolbar {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
