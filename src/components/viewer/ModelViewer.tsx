@@ -3,7 +3,6 @@ import type * as ThreeNamespace from 'three';
 import type { OrbitControls as OrbitControlsType } from 'three/examples/jsm/controls/OrbitControls.js';
 import { ViewerControls } from './ViewerControls';
 import { ViewerFallback } from './ViewerFallback';
-import './ModelViewer.css';
 
 export interface ModelViewerProps {
   /** Optional external GLB/GLTF asset path (takes priority when supplied). */
@@ -383,8 +382,11 @@ export function ModelViewer({ modelSrc, proceduralSlug, productName }: ModelView
   }, []);
 
   return (
-    <div ref={wrapperRef} className="model-viewer">
-      <div className="model-viewer__stage">
+    <div
+      ref={wrapperRef}
+      className="group/viewer flex w-full flex-col overflow-hidden rounded-md border border-rule bg-sage-soft [&:fullscreen]:h-screen [&:fullscreen]:rounded-none [&:fullscreen]:border-0"
+    >
+      <div className="relative min-h-[clamp(22rem,56svh,38rem)] w-full flex-auto bg-sage-soft group-[:fullscreen]/viewer:h-full group-[:fullscreen]/viewer:min-h-0">
         {status === 'empty' ? (
           <ViewerFallback variant="empty" productName={productName} />
         ) : null}
@@ -400,8 +402,8 @@ export function ModelViewer({ modelSrc, proceduralSlug, productName }: ModelView
 
         <div
           ref={canvasHostRef}
-          className={`model-viewer__canvas ${
-            status === 'ready' || status === 'loading' ? '' : 'model-viewer__canvas--hidden'
+          className={`absolute inset-0 h-full w-full touch-none [&_canvas]:block [&_canvas]:h-full [&_canvas]:w-full ${
+            status === 'ready' || status === 'loading' ? '' : 'hidden'
           }`}
           aria-label={
             productName ? `Interactive 3D view of ${productName}` : 'Interactive 3D viewer'
@@ -409,8 +411,12 @@ export function ModelViewer({ modelSrc, proceduralSlug, productName }: ModelView
         />
 
         {status === 'loading' ? (
-          <div className="model-viewer__loading" role="status" aria-live="polite">
-            <p className="model-viewer__loading-text">
+          <div
+            className="absolute inset-0 flex items-center justify-center bg-[rgba(231,238,224,0.92)] p-6"
+            role="status"
+            aria-live="polite"
+          >
+            <p className="text-sm font-medium text-forest">
               Loading 3D model{loadProgress !== null ? ` (${loadProgress}%)` : '...'}
             </p>
           </div>
