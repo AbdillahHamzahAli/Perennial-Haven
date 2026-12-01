@@ -1,0 +1,155 @@
+@import 'tailwindcss';
+
+/* Design tokens derived strictly from docs/DESIGN_SYSTEM.md.
+   Default palette, type scale and radii are cleared so only brand tokens exist as utilities. */
+@theme static {
+  --color-*: initial;
+  --color-ivory: #fffeed;
+  --color-forest: #294f3f;
+  --color-forest-hover: #1d3a2e;
+  --color-sage: #d4dfc9;
+  --color-sage-soft: #e7eee0;
+  --color-brown: #604533;
+  --color-white: #ffffff;
+  --color-ink: #252820;
+  /* Structural hairline & control boundaries (>= 3:1 non-text contrast on interactive edges) */
+  --color-rule: rgba(41, 79, 63, 0.24);
+  --color-control-border: #604533;
+  --color-scrim: rgba(37, 40, 32, 0.52);
+
+  --font-*: initial;
+  --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-body: 'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Fluid type scale (reflows cleanly from mobile to desktop and 200% zoom) */
+  --text-*: initial;
+  --text-hero: clamp(2.65rem, 6.2vw, 5.25rem);
+  --text-h1: clamp(2.125rem, 4.2vw, 3.5rem);
+  --text-h2: clamp(1.625rem, 2.8vw, 2.35rem);
+  --text-h3: clamp(1.25rem, 1.8vw, 1.55rem);
+  --text-lead: clamp(1.0625rem, 1.35vw, 1.25rem);
+  --text-body: 1rem;
+  --text-sm: 0.875rem;
+
+  /* Spacing & rhythm */
+  --container-page: 76rem;
+  --container-narrow: 46rem;
+  --spacing-gutter: clamp(1.25rem, 4vw, 3rem);
+  --spacing-section-lg: clamp(3.75rem, 8vw, 7.25rem);
+  --spacing-section-md: clamp(3rem, 6vw, 5.25rem);
+  --spacing-section-sm: clamp(2.25rem, 4vw, 3.5rem);
+  --spacing-nav: 4.5rem;
+
+  /* Deliberate architectural radius (no pill defaults) */
+  --radius-*: initial;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+
+  /* Motion dial: MOTION 1 (hover/focus feedback only) */
+  --default-transition-duration: 180ms;
+  --default-transition-timing-function: ease;
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-page-enter: page-enter 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  /* Elevation (used selectively for viewer toolbar / mobile menu drawer only) */
+  --shadow-*: initial;
+  --shadow-subtle: 0 8px 24px rgba(37, 40, 32, 0.08);
+
+  @keyframes page-enter {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--color-ivory);
+    color: var(--color-ink);
+    overflow-x: clip;
+  }
+
+  body {
+    min-height: 100svh;
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    line-height: 1.65;
+    color: var(--color-ink);
+    background-color: var(--color-ivory);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+  }
+
+  picture,
+  canvas,
+  svg {
+    max-width: 100%;
+  }
+
+  /* Base-layer interaction affordances (antislop R-39) */
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label[for],
+  [role='button']:not([aria-disabled='true']),
+  [role='tab']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  [aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+
+  /* Keyboard focus indicator (antislop R-32) */
+  :focus-visible {
+    outline: 2px solid var(--color-forest);
+    outline-offset: 3px;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    color: var(--color-forest);
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+  }
+
+  p {
+    max-width: 68ch;
+  }
+
+  a {
+    color: var(--color-forest);
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+  }
+
+  /* Reduced motion support (antislop R-39, TECHNICAL_SPEC section 7) */
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

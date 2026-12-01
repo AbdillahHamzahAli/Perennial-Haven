@@ -99,6 +99,7 @@
 
 .viewer-help__list {
   margin: 0;
+  list-style: disc;
   padding-left: 1.15rem;
   display: flex;
   flex-direction: column;
