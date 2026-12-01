@@ -7,6 +7,7 @@ import {
 } from '../data/products';
 import { ModelViewer } from '../components/viewer/ModelViewer';
 import './ViewerPage.css';
+import { button, container, pageHeader, textLink } from '../styles/ui';
 
 export function ViewerPage() {
   const { slug } = useParams<{ slug?: string }>();
@@ -22,12 +23,12 @@ export function ViewerPage() {
 
   return (
     <>
-      <section className="page-header">
-        <div className="container">
-          <h1 className="page-header__title">
+      <section className={pageHeader.root}>
+        <div className={container}>
+          <h1 className={pageHeader.title}>
             {selectedProduct ? `3D View: ${selectedProduct.name}` : '3D Experience'}
           </h1>
-          <p className="page-header__lead">
+          <p className={pageHeader.lead}>
             Drag to rotate 360 degrees, scroll or pinch to zoom, and pan to inspect every
             PerennialHaven arrangement in 3D.
           </p>
@@ -35,7 +36,7 @@ export function ViewerPage() {
       </section>
 
       <section className="viewer-page" aria-label="Interactive 3D bouquet viewer">
-        <div className="container">
+        <div className={container}>
           {isInvalidSlug ? (
             <div className="viewer-page__missing" role="status">
               <h2 className="viewer-page__missing-title">Arrangement not found</h2>
@@ -43,7 +44,7 @@ export function ViewerPage() {
                 No catalogue item matches this 3D viewer address. Choose an arrangement from the
                 catalogue below.
               </p>
-              <Link to="/collections" className="btn btn--primary">
+              <Link to="/collections" className={button.primary}>
                 Back to Collections
               </Link>
             </div>
@@ -74,11 +75,11 @@ export function ViewerPage() {
                     <div className="viewer-summary__links">
                       <Link
                         to={`/collections/${selectedProduct.slug}`}
-                        className="text-link"
+                        className={textLink}
                       >
                         View Details
                       </Link>
-                      <Link to="/collections" className="text-link">
+                      <Link to="/collections" className={textLink}>
                         Explore Collection
                       </Link>
                     </div>

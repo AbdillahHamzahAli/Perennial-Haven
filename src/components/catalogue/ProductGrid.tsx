@@ -1,6 +1,7 @@
 import type { Product } from '../../data/products';
 import { ProductCard } from './ProductCard';
 import './ProductGrid.css';
+import { button } from '../../styles/ui';
 
 export interface ProductGridProps {
   products: Product[];
@@ -16,7 +17,7 @@ export function ProductGrid({ products, onResetFilter }: ProductGridProps) {
           Select another category or view the full PerennialHaven collection.
         </p>
         {onResetFilter ? (
-          <button type="button" className="btn btn--outline" onClick={onResetFilter}>
+          <button type="button" className={button.outline} onClick={onResetFilter}>
             Show all collections
           </button>
         ) : null}

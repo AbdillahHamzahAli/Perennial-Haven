@@ -1,13 +1,14 @@
 import { Link } from 'react-router-dom';
 import { PRODUCTS } from '../../data/products';
 import './ThreeDHighlight.css';
+import { button, container } from '../../styles/ui';
 
 export function ThreeDHighlight() {
   const featured = PRODUCTS[0];
 
   return (
     <section className="threed-band" aria-labelledby="threed-highlight-heading">
-      <div className="container threed-band__inner">
+      <div className={`${container} threed-band__inner`}>
         <div className="threed-band__copy">
           <h2 id="threed-highlight-heading" className="threed-band__title">
             Interactive 3D Bouquet View
@@ -22,7 +23,7 @@ export function ThreeDHighlight() {
         </div>
 
         <div className="threed-band__action">
-          <Link to={`/3d/${featured.slug}`} className="btn btn--primary">
+          <Link to={`/3d/${featured.slug}`} className={button.primary}>
             Explore in 3D
           </Link>
         </div>

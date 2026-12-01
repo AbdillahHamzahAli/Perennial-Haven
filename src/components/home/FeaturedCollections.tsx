@@ -2,16 +2,17 @@ import { Link } from 'react-router-dom';
 import { CATEGORY_LIST, getProductsByCategory } from '../../data/products';
 import { MediaPlaceholder } from '../common/MediaPlaceholder';
 import './FeaturedCollections.css';
+import { container, textLink } from '../../styles/ui';
 
 export function FeaturedCollections() {
   return (
     <section className="featured-collections" aria-labelledby="featured-collections-heading">
-      <div className="container">
+      <div className={container}>
         <div className="featured-collections__header">
           <h2 id="featured-collections-heading" className="featured-collections__title">
             Collections
           </h2>
-          <Link to="/collections" className="text-link">
+          <Link to="/collections" className={textLink}>
             Explore Collection
           </Link>
         </div>
@@ -44,7 +45,7 @@ export function FeaturedCollections() {
                   <p className="collection-plate__summary">{category.summary}</p>
                   <Link
                     to={`/collections?category=${category.id}`}
-                    className="text-link collection-plate__link"
+                    className={`${textLink} collection-plate__link`}
                   >
                     View {category.label}
                   </Link>

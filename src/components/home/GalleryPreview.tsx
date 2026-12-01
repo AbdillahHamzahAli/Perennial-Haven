@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { GALLERY_ITEMS } from '../../data/gallery';
 import { MediaPlaceholder } from '../common/MediaPlaceholder';
 import './GalleryPreview.css';
+import { container, textLink } from '../../styles/ui';
 
 const PREVIEW_IDS = [
   'gallery-bouquet',
@@ -15,12 +16,12 @@ export function GalleryPreview() {
 
   return (
     <section className="gallery-preview" aria-labelledby="gallery-preview-heading">
-      <div className="container">
+      <div className={container}>
         <div className="gallery-preview__header">
           <h2 id="gallery-preview-heading" className="gallery-preview__title">
             Gallery
           </h2>
-          <Link to="/gallery" className="text-link">
+          <Link to="/gallery" className={textLink}>
             View Full Gallery
           </Link>
         </div>

@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom';
 import './Footer.css';
+import { container } from '../../styles/ui';
 
 export function Footer() {
   return (
     <footer className="footer">
-      <div className="container footer__inner">
+      <div className={`${container} footer__inner`}>
         <div className="footer__identity">
           <p className="footer__brand">PerennialHaven</p>
           <p className="footer__note">Digital flower catalogue for browsing collections and 3D bouquet views.</p>

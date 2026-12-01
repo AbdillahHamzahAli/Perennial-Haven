@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { CATEGORY_LIST } from '../data/products';
 import { RevealSection } from '../components/common/RevealSection';
 import './AboutPage.css';
+import { button, container, pageHeader } from '../styles/ui';
 
 export function AboutPage() {
   useEffect(() => {
@@ -11,10 +12,10 @@ export function AboutPage() {
 
   return (
     <>
-      <section className="page-header">
-        <div className="container">
-          <h1 className="page-header__title">About PerennialHaven</h1>
-          <p className="page-header__lead">
+      <section className={pageHeader.root}>
+        <div className={container}>
+          <h1 className={pageHeader.title}>About PerennialHaven</h1>
+          <p className={pageHeader.lead}>
             Digital flower catalogue for browsing PerennialHaven collections and viewing
             available 3D bouquet models.
           </p>
@@ -23,7 +24,7 @@ export function AboutPage() {
 
       <RevealSection>
         <section className="about-section" aria-label="About PerennialHaven details">
-          <div className="container about-grid">
+          <div className={`${container} about-grid`}>
             <div className="about-block">
               <h2 className="about-block__title">Purpose of This Catalogue</h2>
               <p className="about-block__text">
@@ -56,10 +57,10 @@ export function AboutPage() {
                 here once supplied by PerennialHaven.
               </p>
               <div className="about-actions">
-                <Link to="/collections" className="btn btn--primary">
+                <Link to="/collections" className={button.primary}>
                   Explore Collection
                 </Link>
-                <Link to="/3d" className="btn btn--outline">
+                <Link to="/3d" className={button.outline}>
                   Explore in 3D
                 </Link>
               </div>

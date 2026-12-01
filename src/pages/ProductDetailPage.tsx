@@ -9,6 +9,7 @@ import { MediaPlaceholder } from '../components/common/MediaPlaceholder';
 import { RevealSection } from '../components/common/RevealSection';
 import { ProductCard } from '../components/catalogue/ProductCard';
 import './ProductDetailPage.css';
+import { button, container, containerNarrow, pageHeader, textLink } from '../styles/ui';
 
 export function ProductDetailPage() {
   const { slug = '' } = useParams<{ slug: string }>();
@@ -23,12 +24,12 @@ export function ProductDetailPage() {
   if (!product) {
     return (
       <section className="detail-not-found">
-        <div className="container container--narrow">
-          <h1 className="page-header__title">Arrangement not found</h1>
+        <div className={containerNarrow}>
+          <h1 className={pageHeader.title}>Arrangement not found</h1>
           <p className="detail-not-found__text">
             The requested arrangement does not exist in the PerennialHaven catalogue.
           </p>
-          <Link to="/collections" className="btn btn--primary">
+          <Link to="/collections" className={button.primary}>
             Back to Collections
           </Link>
         </div>
@@ -43,9 +44,9 @@ export function ProductDetailPage() {
   return (
     <>
       <section className="detail-section">
-        <div className="container">
+        <div className={container}>
           <nav className="detail-breadcrumb" aria-label="Breadcrumb">
-            <Link to="/collections" className="text-link">
+            <Link to="/collections" className={textLink}>
               Collections
             </Link>
             <span className="detail-breadcrumb__sep" aria-hidden="true">
@@ -53,7 +54,7 @@ export function ProductDetailPage() {
             </span>
             <Link
               to={`/collections?category=${product.category}`}
-              className="text-link"
+              className={textLink}
             >
               {CATEGORY_LABELS[product.category]}
             </Link>
@@ -96,10 +97,10 @@ export function ProductDetailPage() {
                   viewer.
                 </p>
                 <div className="detail-actions">
-                  <Link to={`/3d/${product.slug}`} className="btn btn--primary">
+                  <Link to={`/3d/${product.slug}`} className={button.primary}>
                     Explore in 3D
                   </Link>
-                  <Link to="/collections" className="btn btn--outline">
+                  <Link to="/collections" className={button.outline}>
                     Back to Collections
                   </Link>
                 </div>
@@ -112,7 +113,7 @@ export function ProductDetailPage() {
       {relatedProducts.length > 0 ? (
         <RevealSection>
           <section className="detail-related" aria-labelledby="related-heading">
-            <div className="container">
+            <div className={container}>
               <h2 id="related-heading" className="detail-related__title">
                 More in {CATEGORY_LABELS[product.category]}
               </h2>

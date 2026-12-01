@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import './Navbar.css';
+import { container } from '../../styles/ui';
 
 interface NavItem {
   to: string;
@@ -59,7 +60,7 @@ export function Navbar() {
       className={`navbar ${isOverlay ? 'navbar--overlay' : 'navbar--solid'}`}
       data-nav-mode={isOverlay ? 'overlay' : 'solid'}
     >
-      <div className="container navbar__inner">
+      <div className={`${container} navbar__inner`}>
         {/* Logo slot intentionally left blank until the official PerennialHaven logo is provided */}
         <div className="navbar__logo-slot" data-logo-slot="empty" aria-hidden="true" />
 
@@ -99,7 +100,7 @@ export function Navbar() {
         aria-label="Mobile navigation"
         hidden={!menuOpen}
       >
-        <div className="container">
+        <div className={container}>
           <ul className="navbar__mobile-list">
             {NAV_ITEMS.map((item) => (
               <li key={item.to}>

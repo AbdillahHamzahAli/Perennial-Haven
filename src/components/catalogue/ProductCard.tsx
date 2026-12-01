@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { CATEGORY_LABELS, type Product } from '../../data/products';
 import { MediaPlaceholder } from '../common/MediaPlaceholder';
 import './ProductCard.css';
+import { textLink } from '../../styles/ui';
 
 export interface ProductCardProps {
   product: Product;
@@ -42,10 +43,10 @@ export function ProductCard({ product }: ProductCardProps) {
           <p className="product-card__price">{product.priceLabel}</p>
 
           <div className="product-card__actions">
-            <Link to={`/collections/${product.slug}`} className="text-link">
+            <Link to={`/collections/${product.slug}`} className={textLink}>
               View Details
             </Link>
-            <Link to={`/3d/${product.slug}`} className="text-link">
+            <Link to={`/3d/${product.slug}`} className={textLink}>
               Explore in 3D
             </Link>
           </div>

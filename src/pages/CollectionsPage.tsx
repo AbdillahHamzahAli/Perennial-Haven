@@ -13,6 +13,7 @@ import {
 import { ProductGrid } from '../components/catalogue/ProductGrid';
 import { RevealSection } from '../components/common/RevealSection';
 import './CollectionsPage.css';
+import { container, pageHeader } from '../styles/ui';
 
 function parseCategory(raw: string | null): CategoryFilterValue {
   if (raw === 'bouquet' || raw === 'single' || raw === 'gift') {
@@ -56,10 +57,10 @@ export function CollectionsPage() {
 
   return (
     <>
-      <section className="page-header">
-        <div className="container">
-          <h1 className="page-header__title">Collections</h1>
-          <p className="page-header__lead">
+      <section className={pageHeader.root}>
+        <div className={container}>
+          <h1 className={pageHeader.title}>Collections</h1>
+          <p className={pageHeader.lead}>
             Browse PerennialHaven bouquets, single stems, and made to order gift arrangements.
             Prices shown follow the official catalogue for reference.
           </p>
@@ -68,7 +69,7 @@ export function CollectionsPage() {
 
       <RevealSection>
         <section className="collections-content" aria-label="Product catalogue">
-          <div className="container">
+          <div className={container}>
             <div className="collections-toolbar">
               <CategoryFilter
                 activeCategory={activeCategory}

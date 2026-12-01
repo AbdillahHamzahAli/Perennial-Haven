@@ -3,6 +3,7 @@ import { GALLERY_ITEMS } from '../data/gallery';
 import { MediaPlaceholder } from '../components/common/MediaPlaceholder';
 import { RevealSection } from '../components/common/RevealSection';
 import './GalleryPage.css';
+import { container, pageHeader } from '../styles/ui';
 
 export function GalleryPage() {
   useEffect(() => {
@@ -11,10 +12,10 @@ export function GalleryPage() {
 
   return (
     <>
-      <section className="page-header">
-        <div className="container">
-          <h1 className="page-header__title">Gallery</h1>
-          <p className="page-header__lead">
+      <section className={pageHeader.root}>
+        <div className={container}>
+          <h1 className={pageHeader.title}>Gallery</h1>
+          <p className={pageHeader.lead}>
             Selected floral styles and arrangements from the PerennialHaven catalogue.
           </p>
         </div>
@@ -22,7 +23,7 @@ export function GalleryPage() {
 
       <RevealSection>
         <section className="gallery-section" aria-label="PerennialHaven arrangement gallery">
-          <div className="container">
+          <div className={container}>
             <div className="gallery-grid">
               {GALLERY_ITEMS.map((item) => (
                 <figure key={item.id} className="gallery-card">

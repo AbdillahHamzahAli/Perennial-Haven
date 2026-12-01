@@ -7,6 +7,7 @@ import { ProductDetailPage } from './pages/ProductDetailPage';
 import { GalleryPage } from './pages/GalleryPage';
 import { AboutPage } from './pages/AboutPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { container, pageHeader } from './styles/ui';
 
 const ViewerPage = lazy(() =>
   import('./pages/ViewerPage').then((module) => ({ default: module.ViewerPage })),
@@ -14,8 +15,8 @@ const ViewerPage = lazy(() =>
 
 function ViewerRouteFallback() {
   return (
-    <section className="page-header" aria-busy="true">
-      <div className="container">
+    <section className={pageHeader.root} aria-busy="true">
+      <div className={container}>
         <p role="status">Loading 3D viewer...</p>
       </div>
     </section>

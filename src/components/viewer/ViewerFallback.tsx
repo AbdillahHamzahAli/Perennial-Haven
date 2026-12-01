@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import './ViewerFallback.css';
+import { button } from '../../styles/ui';
 
 export interface ViewerFallbackProps {
   variant: 'empty' | 'error';
@@ -25,11 +26,11 @@ export function ViewerFallback({
           </p>
           <div className="viewer-fallback__actions">
             {onRetry ? (
-              <button type="button" className="btn btn--primary" onClick={onRetry}>
+              <button type="button" className={button.primary} onClick={onRetry}>
                 Try Again
               </button>
             ) : null}
-            <Link to="/collections" className="btn btn--outline">
+            <Link to="/collections" className={button.outline}>
               Back to Collections
             </Link>
           </div>
@@ -52,7 +53,7 @@ export function ViewerFallback({
           load in this viewer with rotate, zoom, pan, and reset controls.
         </p>
         <div className="viewer-fallback__actions">
-          <Link to="/collections" className="btn btn--primary">
+          <Link to="/collections" className={button.primary}>
             Explore Collection
           </Link>
         </div>

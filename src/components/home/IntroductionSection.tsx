@@ -1,9 +1,10 @@
 import './IntroductionSection.css';
+import { container } from '../../styles/ui';
 
 export function IntroductionSection() {
   return (
     <section className="intro-section" aria-labelledby="intro-heading">
-      <div className="container intro-section__grid">
+      <div className={`${container} intro-section__grid`}>
         <div className="intro-section__aside">
           <h2 id="intro-heading" className="intro-section__label">
             The Catalogue

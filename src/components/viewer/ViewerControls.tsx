@@ -1,4 +1,5 @@
 import './ViewerControls.css';
+import { button } from '../../styles/ui';
 
 export interface ViewerControlsProps {
   disabled: boolean;
@@ -24,7 +25,7 @@ export function ViewerControls({
       <div className="viewer-controls__group">
         <button
           type="button"
-          className="btn btn--ghost viewer-controls__btn"
+          className={`${button.ghost} viewer-controls__btn`}
           onClick={onZoomIn}
           disabled={disabled}
           aria-label="Zoom in on 3D model"
@@ -33,7 +34,7 @@ export function ViewerControls({
         </button>
         <button
           type="button"
-          className="btn btn--ghost viewer-controls__btn"
+          className={`${button.ghost} viewer-controls__btn`}
           onClick={onZoomOut}
           disabled={disabled}
           aria-label="Zoom out from 3D model"
@@ -42,7 +43,7 @@ export function ViewerControls({
         </button>
         <button
           type="button"
-          className="btn btn--ghost viewer-controls__btn"
+          className={`${button.ghost} viewer-controls__btn`}
           onClick={onReset}
           disabled={disabled}
         >
@@ -53,7 +54,7 @@ export function ViewerControls({
       {canFullscreen ? (
         <button
           type="button"
-          className="btn btn--ghost viewer-controls__btn"
+          className={`${button.ghost} viewer-controls__btn`}
           onClick={onToggleFullscreen}
           disabled={disabled}
           aria-pressed={isFullscreen}
