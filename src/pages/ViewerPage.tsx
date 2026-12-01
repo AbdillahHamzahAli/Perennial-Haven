@@ -6,8 +6,9 @@ import {
   getProductBySlug,
 } from '../data/products';
 import { ModelViewer } from '../components/viewer/ModelViewer';
-import './ViewerPage.css';
 import { button, container, pageHeader, textLink } from '../styles/ui';
+
+const helpTitle = 'font-body text-sm font-medium text-forest';
 
 export function ViewerPage() {
   const { slug } = useParams<{ slug?: string }>();
@@ -35,12 +36,15 @@ export function ViewerPage() {
         </div>
       </section>
 
-      <section className="viewer-page" aria-label="Interactive 3D bouquet viewer">
+      <section className="py-section-md" aria-label="Interactive 3D bouquet viewer">
         <div className={container}>
           {isInvalidSlug ? (
-            <div className="viewer-page__missing" role="status">
-              <h2 className="viewer-page__missing-title">Arrangement not found</h2>
-              <p className="viewer-page__missing-text">
+            <div
+              className="flex flex-col items-start gap-[0.9rem] rounded-md border border-rule bg-white p-8"
+              role="status"
+            >
+              <h2 className="text-h2">Arrangement not found</h2>
+              <p className="text-sm text-brown">
                 No catalogue item matches this 3D viewer address. Choose an arrangement from the
                 catalogue below.
               </p>
@@ -49,8 +53,8 @@ export function ViewerPage() {
               </Link>
             </div>
           ) : (
-            <div className="viewer-page__layout">
-              <div className="viewer-page__stage-col">
+            <div className="grid grid-cols-[1fr] [align-items:start] gap-[clamp(1.75rem,3.5vw,3rem)] min-[62rem]:grid-cols-[minmax(0,1.55fr)_minmax(18rem,1fr)]">
+              <div className="min-w-0">
                 <ModelViewer
                   modelSrc={selectedProduct?.modelSrc}
                   proceduralSlug={selectedProduct?.slug}
@@ -58,21 +62,23 @@ export function ViewerPage() {
                 />
               </div>
 
-              <aside className="viewer-page__info-col" aria-label="Arrangement information">
+              <aside className="flex min-w-0 flex-col gap-7" aria-label="Arrangement information">
                 {selectedProduct ? (
-                  <div className="viewer-summary">
-                    <p className="viewer-summary__category">
+                  <div className="flex flex-col gap-[0.65rem] border-b border-rule pb-6">
+                    <p className="text-sm font-medium text-brown">
                       {CATEGORY_LABELS[selectedProduct.category]}
                     </p>
-                    <h2 className="viewer-summary__title">{selectedProduct.name}</h2>
-                    <p className="viewer-summary__price">{selectedProduct.priceLabel}</p>
-                    <p className="viewer-summary__description">{selectedProduct.description}</p>
+                    <h2 className="text-h2 text-forest">{selectedProduct.name}</h2>
+                    <p className="text-[1.125rem] font-medium text-forest tabular-nums">
+                      {selectedProduct.priceLabel}
+                    </p>
+                    <p className="text-sm leading-[1.6] text-ink">{selectedProduct.description}</p>
 
                     {selectedProduct.size ? (
-                      <p className="viewer-summary__size">Size: {selectedProduct.size}</p>
+                      <p className="text-sm text-brown">Size: {selectedProduct.size}</p>
                     ) : null}
 
-                    <div className="viewer-summary__links">
+                    <div className="mt-[0.35rem] flex flex-wrap gap-x-5 gap-y-2">
                       <Link
                         to={`/collections/${selectedProduct.slug}`}
                         className={textLink}
@@ -86,9 +92,13 @@ export function ViewerPage() {
                   </div>
                 ) : null}
 
-                <div className="viewer-switcher">
-                  <h3 className="viewer-help__title">Browse All 3D Arrangements</h3>
-                  <div className="viewer-switcher__grid" role="navigation" aria-label="Switch 3D arrangement">
+                <div>
+                  <h3 className={helpTitle}>Browse All 3D Arrangements</h3>
+                  <div
+                    className="mt-[0.65rem] flex flex-wrap gap-2"
+                    role="navigation"
+                    aria-label="Switch 3D arrangement"
+                  >
                     {PRODUCTS.map((item) => {
                       const isCurrent = selectedProduct?.id === item.id;
                       return (
@@ -96,8 +106,10 @@ export function ViewerPage() {
                           key={item.id}
                           to={`/3d/${item.slug}`}
                           aria-current={isCurrent ? 'page' : undefined}
-                          className={`viewer-switcher__chip ${
-                            isCurrent ? 'viewer-switcher__chip--active' : ''
+                          className={`inline-flex min-h-11 items-center rounded-sm border px-[0.85rem] py-[0.4rem] text-sm no-underline transition-[background-color,border-color,color] ${
+                            isCurrent
+                              ? 'border-forest bg-forest font-medium text-ivory hover:bg-forest-hover'
+                              : 'border-control-border text-ink hover:border-forest hover:bg-sage hover:text-forest'
                           }`}
                         >
                           {item.name}
@@ -107,9 +119,9 @@ export function ViewerPage() {
                   </div>
                 </div>
 
-                <div className="viewer-help">
-                  <h3 className="viewer-help__title">Viewer Interactions</h3>
-                  <ul className="viewer-help__list">
+                <div className="flex flex-col gap-[0.65rem]">
+                  <h3 className={helpTitle}>Viewer Interactions</h3>
+                  <ul className="flex list-disc flex-col gap-[0.4rem] pl-[1.15rem] text-sm text-ink">
                     <li>Drag with mouse or one finger to rotate</li>
                     <li>Scroll wheel or pinch to zoom</li>
                     <li>Right-drag or two-finger drag to pan</li>
