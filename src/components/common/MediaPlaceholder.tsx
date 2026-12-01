@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import './MediaPlaceholder.css';
 
 export interface MediaPlaceholderProps {
   imageSrc?: string;
@@ -25,8 +24,8 @@ export function MediaPlaceholder({
 
   return (
     <div
-      className={`media-frame media-frame--${tone} ${
-        showImage && imageFit === 'contain' ? 'media-frame--cutout' : ''
+      className={`relative w-full overflow-hidden rounded-sm border border-rule ${
+        tone === 'soft' || (showImage && imageFit === 'contain') ? 'bg-sage-soft' : 'bg-sage'
       } ${className}`.trim()}
       style={{ aspectRatio }}
       data-media-state={showImage ? 'loaded' : 'empty'}
@@ -36,7 +35,11 @@ export function MediaPlaceholder({
         <img
           src={imageSrc}
           alt={imageAlt}
-          className={`media-frame__img media-frame__img--${imageFit}`}
+          className={`absolute inset-0 h-full w-full object-center ${
+            imageFit === 'contain'
+              ? 'object-contain p-[clamp(0.9rem,2vw,1.5rem)] drop-shadow-[0_10px_18px_rgba(37,40,32,0.12)]'
+              : 'object-cover'
+          }`}
           loading={priority ? 'eager' : 'lazy'}
           fetchPriority={priority ? 'high' : undefined}
           decoding={priority ? 'sync' : 'async'}
