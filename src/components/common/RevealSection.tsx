@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import './RevealSection.css';
 
 export interface RevealSectionProps {
   children: ReactNode;
@@ -48,7 +47,11 @@ export function RevealSection({ children, className = '' }: RevealSectionProps) 
   return (
     <div
       ref={ref}
-      className={`reveal-section ${visible ? 'reveal-section--visible' : ''} ${className}`.trim()}
+      className={`transition-[opacity,transform] duration-520 ease-editorial motion-reduce:transform-none motion-reduce:opacity-100 motion-reduce:transition-none ${
+        visible
+          ? 'transform-[translateY(0)] opacity-100 will-change-auto'
+          : 'transform-[translateY(16px)] opacity-0 will-change-[opacity,transform]'
+      } ${className}`.trim()}
     >
       {children}
     </div>
