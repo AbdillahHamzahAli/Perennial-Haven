@@ -8,7 +8,6 @@ import {
 import { MediaPlaceholder } from '../components/common/MediaPlaceholder';
 import { RevealSection } from '../components/common/RevealSection';
 import { ProductCard } from '../components/catalogue/ProductCard';
-import './ProductDetailPage.css';
 import { button, container, containerNarrow, pageHeader, textLink } from '../styles/ui';
 
 export function ProductDetailPage() {
@@ -23,10 +22,10 @@ export function ProductDetailPage() {
 
   if (!product) {
     return (
-      <section className="detail-not-found">
+      <section className="pt-[calc(var(--spacing-nav)+clamp(3rem,6vw,5rem))] pb-section-lg">
         <div className={containerNarrow}>
           <h1 className={pageHeader.title}>Arrangement not found</h1>
-          <p className="detail-not-found__text">
+          <p className="mt-4 mb-7 text-brown">
             The requested arrangement does not exist in the PerennialHaven catalogue.
           </p>
           <Link to="/collections" className={button.primary}>
@@ -43,13 +42,16 @@ export function ProductDetailPage() {
 
   return (
     <>
-      <section className="detail-section">
+      <section className="pt-[calc(var(--spacing-nav)+clamp(1.75rem,3.5vw,2.75rem))] pb-section-lg">
         <div className={container}>
-          <nav className="detail-breadcrumb" aria-label="Breadcrumb">
+          <nav
+            className="mb-[clamp(1.25rem,2.5vw,2rem)] flex items-center gap-[0.65rem]"
+            aria-label="Breadcrumb"
+          >
             <Link to="/collections" className={textLink}>
               Collections
             </Link>
-            <span className="detail-breadcrumb__sep" aria-hidden="true">
+            <span className="text-brown" aria-hidden="true">
               /
             </span>
             <Link
@@ -60,8 +62,8 @@ export function ProductDetailPage() {
             </Link>
           </nav>
 
-          <div className="detail-grid">
-            <div className="detail-media">
+          <div className="grid grid-cols-[1fr] [align-items:start] gap-[clamp(2rem,4vw,4rem)] min-[56rem]:grid-cols-2">
+            <div className="w-full max-w-[34rem]">
               <MediaPlaceholder
                 imageSrc={product.imageSrc}
                 imageAlt={product.imageAlt ?? product.name}
@@ -72,31 +74,35 @@ export function ProductDetailPage() {
               />
             </div>
 
-            <div className="detail-info">
-              <p className="detail-info__category">{CATEGORY_LABELS[product.category]}</p>
-              <h1 className="detail-info__title">{product.name}</h1>
-              <p className="detail-info__price">{product.priceLabel}</p>
-              <p className="detail-info__description">{product.description}</p>
+            <div className="flex min-w-0 flex-col gap-4">
+              <p className="text-sm font-medium text-brown">{CATEGORY_LABELS[product.category]}</p>
+              <h1 className="text-h1 text-forest">{product.name}</h1>
+              <p className="text-[length:clamp(1.125rem,1.8vw,1.375rem)] font-medium text-forest tabular-nums">
+                {product.priceLabel}
+              </p>
+              <p className="text-body leading-[1.65] text-ink">{product.description}</p>
 
-              <dl className="detail-specs">
-                <div className="detail-specs__row">
-                  <dt>Collection</dt>
-                  <dd>{CATEGORY_LABELS[product.category]}</dd>
+              <dl className="mt-2 border-t border-rule">
+                <div className="flex justify-between gap-4 border-b border-rule py-[0.8rem] text-sm">
+                  <dt className="text-brown">Collection</dt>
+                  <dd className="text-right font-medium text-ink">
+                    {CATEGORY_LABELS[product.category]}
+                  </dd>
                 </div>
                 {product.size ? (
-                  <div className="detail-specs__row">
-                    <dt>Size</dt>
-                    <dd>{product.size}</dd>
+                  <div className="flex justify-between gap-4 border-b border-rule py-[0.8rem] text-sm">
+                    <dt className="text-brown">Size</dt>
+                    <dd className="text-right font-medium text-ink">{product.size}</dd>
                   </div>
                 ) : null}
               </dl>
 
-              <div className="detail-viewer-box">
-                <p className="detail-viewer-box__text">
+              <div className="mt-3 flex flex-col items-start gap-4 rounded-md border border-rule bg-sage-soft p-5">
+                <p className="text-sm text-ink">
                   Inspect {product.name} from every angle in our interactive 360-degree 3D
                   viewer.
                 </p>
-                <div className="detail-actions">
+                <div className="mt-3 flex flex-wrap gap-3">
                   <Link to={`/3d/${product.slug}`} className={button.primary}>
                     Explore in 3D
                   </Link>
@@ -112,12 +118,12 @@ export function ProductDetailPage() {
 
       {relatedProducts.length > 0 ? (
         <RevealSection>
-          <section className="detail-related" aria-labelledby="related-heading">
+          <section className="border-t border-rule py-section-md" aria-labelledby="related-heading">
             <div className={container}>
-              <h2 id="related-heading" className="detail-related__title">
+              <h2 id="related-heading" className="mb-[clamp(1.5rem,3vw,2.25rem)] text-h2">
                 More in {CATEGORY_LABELS[product.category]}
               </h2>
-              <div className="detail-related__grid">
+              <div className="grid grid-cols-[1fr] gap-x-[clamp(1.25rem,2.5vw,2rem)] gap-y-[clamp(1.75rem,3vw,2.25rem)] sm:grid-cols-2 min-[62rem]:grid-cols-3">
                 {relatedProducts.slice(0, 3).map((item) => (
                   <ProductCard key={item.id} product={item} />
                 ))}
