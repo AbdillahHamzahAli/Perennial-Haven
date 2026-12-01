@@ -2,7 +2,7 @@
 
 /* Design tokens derived strictly from docs/DESIGN_SYSTEM.md.
    Default palette, type scale and radii are cleared so only brand tokens exist as utilities. */
-@theme static {
+@theme {
   --color-*: initial;
   --color-ivory: #fffeed;
   --color-forest: #294f3f;

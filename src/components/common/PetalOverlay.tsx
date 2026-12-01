@@ -169,7 +169,7 @@ export function PetalOverlay() {
       />
       <button
         type="button"
-        className="fixed right-gutter bottom-5 z-90 inline-flex min-h-11 items-center justify-center rounded-sm border border-forest bg-ivory px-[0.95rem] py-[0.45rem] text-sm font-medium text-forest [box-shadow:var(--shadow-subtle)] transition-[background-color,color] hover:bg-forest hover:text-ivory active:bg-forest-hover active:text-ivory"
+        className="fixed right-gutter bottom-5 z-90 inline-flex min-h-11 items-center justify-center rounded-sm border border-forest bg-ivory px-[0.95rem] py-[0.45rem] text-sm font-medium text-forest shadow-subtle transition-[background-color,color] hover:bg-forest hover:text-ivory active:bg-forest-hover active:text-ivory"
         aria-pressed={paused}
         onClick={() => setPaused((prev) => !prev)}
       >

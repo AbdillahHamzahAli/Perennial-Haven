@@ -12,7 +12,7 @@ export function ProductCard({ product }: ProductCardProps) {
     <article className="flex min-w-0 flex-col">
       <Link
         to={`/collections/${product.slug}`}
-        className="block [text-decoration:none]"
+        className="block no-underline"
         aria-label={`View details for ${product.name}`}
       >
         <MediaPlaceholder
@@ -31,7 +31,7 @@ export function ProductCard({ product }: ProductCardProps) {
         </div>
 
         <h3 className="text-h3 leading-[1.2]">
-          <Link to={`/collections/${product.slug}`} className="text-forest [text-decoration:none] hover:[text-decoration:underline]">
+          <Link to={`/collections/${product.slug}`} className="text-forest no-underline decoration-auto hover:underline">
             {product.name}
           </Link>
         </h3>

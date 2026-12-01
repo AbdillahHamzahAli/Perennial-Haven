@@ -24,7 +24,7 @@ export function FeaturedCollections() {
               <article key={category.id} className="flex min-w-0 flex-col">
                 <Link
                   to={`/collections?category=${category.id}`}
-                  className="block [text-decoration:none]"
+                  className="block no-underline"
                   aria-label={`View ${category.label} collection`}
                 >
                   <MediaPlaceholder

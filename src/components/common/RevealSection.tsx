@@ -47,10 +47,10 @@ export function RevealSection({ children, className = '' }: RevealSectionProps) 
   return (
     <div
       ref={ref}
-      className={`transition-[opacity,transform] duration-520 ease-editorial motion-reduce:transform-none motion-reduce:opacity-100 motion-reduce:transition-none ${
+      className={`transition-[opacity,translate] duration-520 ease-editorial motion-reduce:translate-none motion-reduce:opacity-100 motion-reduce:transition-none ${
         visible
-          ? 'transform-[translateY(0)] opacity-100 will-change-auto'
-          : 'transform-[translateY(16px)] opacity-0 will-change-[opacity,transform]'
+          ? 'translate-y-0 opacity-100 will-change-auto'
+          : 'translate-y-4 opacity-0 will-change-[opacity,translate]'
       } ${className}`.trim()}
     >
       {children}

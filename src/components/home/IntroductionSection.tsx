@@ -3,7 +3,7 @@ import { container } from '../../styles/ui';
 export function IntroductionSection() {
   return (
     <section className="border-b border-rule py-section-lg" aria-labelledby="intro-heading">
-      <div className={`${container} grid grid-cols-[1fr] gap-x-12 gap-y-5 min-[52rem]:grid-cols-[minmax(10rem,15rem)_1fr] min-[52rem]:[align-items:start]`}>
+      <div className={`${container} grid grid-cols-[1fr] gap-x-12 gap-y-5 min-[52rem]:grid-cols-[minmax(10rem,15rem)_1fr] min-[52rem]:items-start`}>
         <div>
           <h2 id="intro-heading" className="font-body text-sm leading-[1.6] font-medium text-brown min-[52rem]:pt-[0.45rem]">
             The Catalogue

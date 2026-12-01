@@ -53,7 +53,7 @@ export function ViewerPage() {
               </Link>
             </div>
           ) : (
-            <div className="grid grid-cols-[1fr] [align-items:start] gap-[clamp(1.75rem,3.5vw,3rem)] min-[62rem]:grid-cols-[minmax(0,1.55fr)_minmax(18rem,1fr)]">
+            <div className="grid grid-cols-[1fr] items-start gap-[clamp(1.75rem,3.5vw,3rem)] min-[62rem]:grid-cols-[minmax(0,1.55fr)_minmax(18rem,1fr)]">
               <div className="min-w-0">
                 <ModelViewer
                   modelSrc={selectedProduct?.modelSrc}

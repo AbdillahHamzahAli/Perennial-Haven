@@ -62,7 +62,7 @@ export function ProductDetailPage() {
             </Link>
           </nav>
 
-          <div className="grid grid-cols-[1fr] [align-items:start] gap-[clamp(2rem,4vw,4rem)] min-[56rem]:grid-cols-2">
+          <div className="grid grid-cols-[1fr] items-start gap-[clamp(2rem,4vw,4rem)] min-[56rem]:grid-cols-2">
             <div className="w-full max-w-[34rem]">
               <MediaPlaceholder
                 imageSrc={product.imageSrc}

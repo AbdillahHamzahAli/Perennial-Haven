@@ -101,7 +101,7 @@ export function Navbar() {
 
       <nav
         id="mobile-navigation"
-        className="border-b border-rule bg-ivory [box-shadow:var(--shadow-subtle)] md:hidden"
+        className="border-b border-rule bg-ivory shadow-subtle md:hidden"
         aria-label="Mobile navigation"
         hidden={!menuOpen}
       >
