@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { CATEGORY_LABELS, type Product } from '../../data/products';
 import { MediaPlaceholder } from '../common/MediaPlaceholder';
-import './ProductCard.css';
+import { textLink } from '../../styles/ui';
 
 export interface ProductCardProps {
   product: Product;
@@ -9,10 +9,10 @@ export interface ProductCardProps {
 
 export function ProductCard({ product }: ProductCardProps) {
   return (
-    <article className="product-card">
+    <article className="flex min-w-0 flex-col">
       <Link
         to={`/collections/${product.slug}`}
-        className="product-card__media-link"
+        className="block no-underline"
         aria-label={`View details for ${product.name}`}
       >
         <MediaPlaceholder
@@ -24,28 +24,28 @@ export function ProductCard({ product }: ProductCardProps) {
         />
       </Link>
 
-      <div className="product-card__body">
-        <div className="product-card__meta">
-          <span className="product-card__category">{CATEGORY_LABELS[product.category]}</span>
-          {product.size ? <span className="product-card__size">{product.size}</span> : null}
+      <div className="flex flex-1 flex-col gap-[0.45rem] pt-4">
+        <div className="flex items-baseline justify-between gap-3 text-sm text-brown">
+          <span>{CATEGORY_LABELS[product.category]}</span>
+          {product.size ? <span>{product.size}</span> : null}
         </div>
 
-        <h3 className="product-card__title">
-          <Link to={`/collections/${product.slug}`} className="product-card__title-link">
+        <h3 className="text-h3 leading-[1.2]">
+          <Link to={`/collections/${product.slug}`} className="text-forest no-underline decoration-auto hover:underline">
             {product.name}
           </Link>
         </h3>
 
-        <p className="product-card__description">{product.description}</p>
+        <p className="text-sm leading-[1.55] text-ink">{product.description}</p>
 
-        <div className="product-card__footer">
-          <p className="product-card__price">{product.priceLabel}</p>
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-rule pt-[0.85rem]">
+          <p className="text-body font-medium text-forest tabular-nums">{product.priceLabel}</p>
 
-          <div className="product-card__actions">
-            <Link to={`/collections/${product.slug}`} className="text-link">
+          <div className="flex items-center gap-4">
+            <Link to={`/collections/${product.slug}`} className={textLink}>
               View Details
             </Link>
-            <Link to={`/3d/${product.slug}`} className="text-link">
+            <Link to={`/3d/${product.slug}`} className={textLink}>
               Explore in 3D
             </Link>
           </div>

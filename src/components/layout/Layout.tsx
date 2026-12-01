@@ -14,14 +14,14 @@ export function Layout() {
   }, [pathname]);
 
   return (
-    <div className="app-shell">
-      <a href="#main-content" className="skip-link">
+    <div className="flex min-h-svh flex-col">
+      <a href="#main-content" className="absolute -top-full left-gutter z-200 rounded-sm bg-forest px-5 py-3 text-ivory no-underline focus:top-3">
         Skip to main content
       </a>
       <Navbar />
       <PetalOverlay />
-      <main id="main-content" className="app-main" tabIndex={-1}>
-        <div key={pathname} className="page-transition">
+      <main id="main-content" className="flex-[1_0_auto]" tabIndex={-1}>
+        <div key={pathname} className="animate-page-enter">
           <Outlet />
         </div>
       </main>

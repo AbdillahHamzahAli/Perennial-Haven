@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import './PetalOverlay.css';
 
 interface Petal {
   x: number;
@@ -165,12 +164,12 @@ export function PetalOverlay() {
     <>
       <canvas
         ref={canvasRef}
-        className={`petal-overlay__canvas ${paused ? 'petal-overlay__canvas--paused' : ''}`}
+        className={`pointer-events-none fixed inset-0 z-40 ${paused ? 'hidden' : 'block'}`}
         aria-hidden="true"
       />
       <button
         type="button"
-        className="petal-overlay__toggle"
+        className="fixed right-gutter bottom-5 z-90 inline-flex min-h-11 items-center justify-center rounded-sm border border-forest bg-ivory px-[0.95rem] py-[0.45rem] text-sm font-medium text-forest shadow-subtle transition-[background-color,color] hover:bg-forest hover:text-ivory active:bg-forest-hover active:text-ivory"
         aria-pressed={paused}
         onClick={() => setPaused((prev) => !prev)}
       >

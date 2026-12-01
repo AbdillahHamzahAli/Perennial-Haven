@@ -27,7 +27,7 @@ PerennialHaven mengubah katalog statis PDF (`docs/Perennial-Haven-Product-Catalo
 | Bahasa | TypeScript `5.8.3` (`strict` mode) |
 | Bundler & Dev Server | Vite `6.3.5` + `@vitejs/plugin-react` |
 | 3D Engine | Three.js `0.187.0` (`OrbitControls`, `GLTFLoader`, `RoomEnvironment`) |
-| Styling | CSS murni berbasis Design Tokens (`src/styles/tokens.css`, `src/styles/global.css`) |
+| Styling | Tailwind CSS v4 (`@tailwindcss/vite`). Design token di `@theme` pada `src/index.css`, primitif bersama di `src/styles/ui.ts` |
 
 ---
 

@@ -12,7 +12,7 @@ import {
 } from '../components/catalogue/CategoryFilter';
 import { ProductGrid } from '../components/catalogue/ProductGrid';
 import { RevealSection } from '../components/common/RevealSection';
-import './CollectionsPage.css';
+import { container, pageHeader } from '../styles/ui';
 
 function parseCategory(raw: string | null): CategoryFilterValue {
   if (raw === 'bouquet' || raw === 'single' || raw === 'gift') {
@@ -56,10 +56,10 @@ export function CollectionsPage() {
 
   return (
     <>
-      <section className="page-header">
-        <div className="container">
-          <h1 className="page-header__title">Collections</h1>
-          <p className="page-header__lead">
+      <section className={pageHeader.root}>
+        <div className={container}>
+          <h1 className={pageHeader.title}>Collections</h1>
+          <p className={pageHeader.lead}>
             Browse PerennialHaven bouquets, single stems, and made to order gift arrangements.
             Prices shown follow the official catalogue for reference.
           </p>
@@ -67,15 +67,15 @@ export function CollectionsPage() {
       </section>
 
       <RevealSection>
-        <section className="collections-content" aria-label="Product catalogue">
-          <div className="container">
-            <div className="collections-toolbar">
+        <section className="py-section-md" aria-label="Product catalogue">
+          <div className={container}>
+            <div className="mb-[clamp(2rem,4vw,3rem)] flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
               <CategoryFilter
                 activeCategory={activeCategory}
                 counts={counts}
                 onChange={handleCategoryChange}
               />
-              <p className="collections-toolbar__summary" aria-live="polite">
+              <p className="text-sm text-brown" aria-live="polite">
                 Showing {visibleProducts.length} of {PRODUCTS.length} items
               </p>
             </div>
@@ -85,7 +85,7 @@ export function CollectionsPage() {
               onResetFilter={() => handleCategoryChange('all')}
             />
 
-            <p className="collections-footnote">
+            <p className="mt-[clamp(2.5rem,5vw,4rem)] border-t border-rule pt-5 text-sm text-brown">
               Gift arrangements and Custom Size bouquets are made to order; displayed Rupiah
               figures indicate starting prices.
             </p>

@@ -1096,7 +1096,7 @@ export function HeroFlowerCanvas({ modelSrc }: HeroFlowerCanvasProps) {
   return (
     <div
       ref={hostRef}
-      className="hero__canvas-stage"
+      className="absolute inset-0 z-1 h-full w-full cursor-grab touch-pan-y active:cursor-grabbing [&_canvas]:block [&_canvas]:h-full [&_canvas]:w-full"
       aria-hidden="true"
       data-hero-3d="active"
     />

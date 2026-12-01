@@ -218,3 +218,13 @@ Berdasarkan arahan lanjutan pengguna, ditambahkan pembaruan berikut:
 ### 8.3 Favicon Bunga pada Tab Browser
 - **File baru:** `public/favicon.svg` — ikon bunga sakura 5 kelopak (`#F8D2DD` / `#D56C8B` / `#F2C85B`) di atas lingkaran hijau hutan PerennialHaven (`#294F3F`) agar jelas terbaca pada tab browser mode terang maupun gelap.
 - **File diperbarui:** `index.html` — menambahkan `<link rel="icon" type="image/svg+xml" href="/favicon.svg" />` menggantikan ikon petir bawaan Vite.
+
+## 9. Migrasi Styling ke Tailwind CSS v4
+
+- **Dependensi baru:** `tailwindcss` dan `@tailwindcss/vite` (plugin di `vite.config.ts`).
+- **Token desain:** isi `src/styles/tokens.css` pindah ke blok `@theme` di `src/index.css`. Palet, skala teks, dan radius bawaan Tailwind dikosongkan, jadi utilitas yang tersedia hanya token brand (`bg-forest`, `text-h1`, `px-gutter`, `max-w-page`, `rounded-sm`, `shadow-subtle`, `ease-editorial`).
+- **Aturan dasar:** aturan elemen dari `global.css` (body, heading, link, focus-visible, cursor, reduced motion) pindah ke `@layer base` di `src/index.css`, di atas preflight Tailwind.
+- **Primitif bersama:** `.btn*`, `.container*`, `.text-link`, `.page-header*` menjadi class set di `src/styles/ui.ts` (`button.primary|outline|ghost`, `container`, `containerNarrow`, `textLink`, `pageHeader`).
+- **Komponen:** ke-23 file `.css` komponen dan halaman dihapus. Semua style sekarang berupa utilitas di `className`.
+- **Verifikasi:** harness Playwright membandingkan screenshot full-page dan sekitar 100 computed property per elemen (termasuk hover) pada 7 rute × 4 lebar layar, plus menu mobile dan navbar saat di-scroll, terhadap baseline sebelum migrasi. Hasil akhir 0 piksel berbeda dan 0 style berbeda. Perbedaan yang tidak terlihat secara konstruksi dikecualikan secara eksplisit, misalnya border-style pada border 0px, layer shadow transparan, dan `start` ≡ `flex-start`.
+- **Perubahan perilaku yang disengaja:** di Tailwind v4, `hover:` hanya aktif pada perangkat dengan `@media (hover: hover)`, sehingga efek hover tidak lagi "menempel" setelah tap di layar sentuh.
