@@ -19,6 +19,10 @@ interface Petal {
 
 const PETAL_TINTS = ['#e89eb4', '#f2bccb', '#e290a8', '#f5ced9'];
 
+// WCAG 2.2.2: motion that starts on its own must end within 5 seconds when there is no pause control.
+const FADE_START_SECONDS = 3.5;
+const FADE_DURATION_SECONDS = 1.5;
+
 function createPetal(width: number, height: number, spawnAbove: boolean): Petal {
   const depth = 0.55 + Math.random() * 0.65;
   return {
@@ -39,12 +43,17 @@ function createPetal(width: number, height: number, spawnAbove: boolean): Petal 
   };
 }
 
-function drawSakuraPetal(ctx: CanvasRenderingContext2D, petal: Petal, viewportWidth: number) {
+function drawSakuraPetal(
+  ctx: CanvasRenderingContext2D,
+  petal: Petal,
+  viewportWidth: number,
+  fade: number,
+) {
   // Softly attenuate petals passing over the center reading column so text stays effortless to read
   const normX = viewportWidth > 0 ? petal.x / viewportWidth : 0.5;
   const edgeDistance = Math.abs(normX - 0.5) * 2; // 0 at center, 1 at edge
   const readabilityFactor = viewportWidth >= 768 ? 0.52 + edgeDistance * 0.48 : 0.72;
-  const finalAlpha = petal.opacity * readabilityFactor;
+  const finalAlpha = petal.opacity * readabilityFactor * fade;
 
   const flipScaleY = 0.35 + Math.abs(Math.cos(petal.flipPhase)) * 0.65;
 
@@ -71,12 +80,19 @@ function drawSakuraPetal(ctx: CanvasRenderingContext2D, petal: Petal, viewportWi
 
 export function PetalOverlay() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [paused] = useState<boolean>(() => {
+  const [paused, setPaused] = useState<boolean>(() => {
     if (typeof window === 'undefined') {
       return false;
     }
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   });
+
+  useEffect(() => {
+    const query = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onChange = (event: MediaQueryListEvent) => setPaused(event.matches);
+    query.addEventListener('change', onChange);
+    return () => query.removeEventListener('change', onChange);
+  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -121,10 +137,9 @@ export function PetalOverlay() {
     let elapsed = 0;
 
     const frame = (now: number) => {
-      rafId = window.requestAnimationFrame(frame);
-
       if (document.hidden) {
         lastTime = now;
+        rafId = window.requestAnimationFrame(frame);
         return;
       }
 
@@ -133,6 +148,12 @@ export function PetalOverlay() {
       elapsed += dt;
 
       ctx.clearRect(0, 0, width, height);
+
+      const fade = Math.min(1, Math.max(0, 1 - (elapsed - FADE_START_SECONDS) / FADE_DURATION_SECONDS));
+      if (fade <= 0) {
+        return;
+      }
+      rafId = window.requestAnimationFrame(frame);
 
       for (let i = 0; i < petals.length; i++) {
         const p = petals[i];
@@ -146,7 +167,7 @@ export function PetalOverlay() {
           continue;
         }
 
-        drawSakuraPetal(ctx, p, width);
+        drawSakuraPetal(ctx, p, width, fade);
       }
     };
 
