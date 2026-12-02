@@ -13,8 +13,8 @@ export function ThreeDHighlight() {
             Interactive 3D Bouquet View
           </h2>
           <p className="text-body text-ink">
-            Rotate, zoom, and inspect all {PRODUCTS.length} PerennialHaven bouquets, single
-            stems, and gift arrangements in 360 degrees directly in your browser.
+            Rotate, zoom, and inspect all {PRODUCTS.length} PerennialHaven bouquets and single
+            stems in 360 degrees directly in your browser.
           </p>
           <p className="text-sm text-brown">
             All {PRODUCTS.length} catalogue arrangements are ready to explore in 3D.

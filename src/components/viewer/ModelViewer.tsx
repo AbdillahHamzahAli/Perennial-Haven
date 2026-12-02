@@ -10,7 +10,13 @@ export interface ModelViewerProps {
   /** Product slug used to render its sculpted Three.js 3D arrangement when no GLB is supplied. */
   proceduralSlug?: string;
   productName?: string;
+  /**
+   * panel: zoom/reset/fullscreen buttons under the canvas (the /3d page).
+   * showcase: no buttons; a ground ring under the model with a rotate hint on its front edge.
+   */
+  variant?: 'panel' | 'showcase';
 }
+
 
 interface ViewerRuntime {
   camera: ThreeNamespace.PerspectiveCamera;
@@ -88,7 +94,38 @@ function frameModelInScene(
   }
 }
 
-export function ModelViewer({ modelSrc, proceduralSlug, productName }: ModelViewerProps) {
+/** Thin white ring on the floor under the model, like a turntable outline. */
+function addGroundRing(
+  THREE: typeof ThreeNamespace,
+  scene: ThreeNamespace.Scene,
+  model: ThreeNamespace.Object3D,
+) {
+  const bounds = new THREE.Box3().setFromObject(model);
+  const size = bounds.getSize(new THREE.Vector3());
+  const center = bounds.getCenter(new THREE.Vector3()).setY(bounds.min.y);
+  const radius = Math.max(size.x, size.z) * 0.62;
+
+  const ring = new THREE.Mesh(
+    new THREE.RingGeometry(radius, radius + 0.02, 160),
+    new THREE.MeshBasicMaterial({
+      color: 0xffffff,
+      toneMapped: false,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    }),
+  );
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.copy(center).setY(center.y + 0.002);
+  scene.add(ring);
+}
+
+export function ModelViewer({
+  modelSrc,
+  proceduralSlug,
+  productName,
+  variant = 'panel',
+}: ModelViewerProps) {
+  const isShowcase = variant === 'showcase';
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const canvasHostRef = useRef<HTMLDivElement | null>(null);
   const runtimeRef = useRef<ViewerRuntime | null>(null);
@@ -226,6 +263,16 @@ export function ModelViewer({ modelSrc, proceduralSlug, productName }: ModelView
         };
         runtimeRef.current = runtime;
 
+        const presentModel = (model: ThreeNamespace.Object3D) => {
+          if (!scene || !controls) {
+            return;
+          }
+          frameModelInScene(THREE, model, scene, camera, controls, runtime);
+          if (isShowcase) {
+            addGroundRing(THREE, scene, model);
+          }
+        };
+
         if (modelSrc) {
           const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js');
           if (cancelled || !scene || !controls) {
@@ -239,7 +286,7 @@ export function ModelViewer({ modelSrc, proceduralSlug, productName }: ModelView
                 disposeObject3D(gltf.scene, THREE);
                 return;
               }
-              frameModelInScene(THREE, gltf.scene, scene, camera, controls, runtime);
+              presentModel(gltf.scene);
               setLoadProgress(100);
               setStatus('ready');
             },
@@ -275,7 +322,7 @@ export function ModelViewer({ modelSrc, proceduralSlug, productName }: ModelView
             setStatus('empty');
             return;
           }
-          frameModelInScene(THREE, sculptedModel, scene, camera, controls, runtime);
+          presentModel(sculptedModel);
           setStatus('ready');
         }
 
@@ -336,7 +383,7 @@ export function ModelViewer({ modelSrc, proceduralSlug, productName }: ModelView
 
       runtimeRef.current = null;
     };
-  }, [modelSrc, proceduralSlug, retryToken]);
+  }, [modelSrc, proceduralSlug, retryToken, isShowcase]);
 
   const handleZoom = useCallback((factor: number) => {
     const runtime = runtimeRef.current;
@@ -410,6 +457,19 @@ export function ModelViewer({ modelSrc, proceduralSlug, productName }: ModelView
           }
         />
 
+        {isShowcase ? (
+          <div
+            className={`pointer-events-none absolute bottom-5 left-1/2 z-10 grid size-12 -translate-x-1/2 place-items-center rounded-full bg-white text-ink shadow-[0_8px_20px_rgba(37,40,32,0.14)] transition-opacity ${
+              status === 'ready' ? 'opacity-100' : 'opacity-0'
+            }`}
+            aria-hidden="true"
+          >
+            <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4" />
+            </svg>
+          </div>
+        ) : null}
+
         {status === 'loading' ? (
           <div
             className="absolute inset-0 flex items-center justify-center bg-[rgba(231,238,224,0.92)] p-6"
@@ -423,15 +483,17 @@ export function ModelViewer({ modelSrc, proceduralSlug, productName }: ModelView
         ) : null}
       </div>
 
-      <ViewerControls
-        disabled={status !== 'ready'}
-        canFullscreen={canFullscreen}
-        isFullscreen={isFullscreen}
-        onZoomIn={() => handleZoom(0.82)}
-        onZoomOut={() => handleZoom(1.22)}
-        onReset={handleReset}
-        onToggleFullscreen={handleToggleFullscreen}
-      />
+      {!isShowcase ? (
+        <ViewerControls
+          disabled={status !== 'ready'}
+          canFullscreen={canFullscreen}
+          isFullscreen={isFullscreen}
+          onZoomIn={() => handleZoom(0.82)}
+          onZoomOut={() => handleZoom(1.22)}
+          onReset={handleReset}
+          onToggleFullscreen={handleToggleFullscreen}
+        />
+      ) : null}
     </div>
   );
 }
