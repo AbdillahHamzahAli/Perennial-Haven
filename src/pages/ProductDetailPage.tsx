@@ -1,18 +1,28 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   CATEGORY_LABELS,
   getProductBySlug,
   getProductsByCategory,
 } from '../data/products';
-import { MediaPlaceholder } from '../components/common/MediaPlaceholder';
 import { RevealSection } from '../components/common/RevealSection';
 import { ProductCard } from '../components/catalogue/ProductCard';
+import { ModelViewer } from '../components/viewer/ModelViewer';
 import { button, container, containerNarrow, pageHeader, textLink } from '../styles/ui';
+
+type ProductMedia = { kind: 'model' } | { kind: 'photo'; src: string; alt: string };
+
+const cubeIcon = (
+  <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true">
+    <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" />
+    <path d="M4 7.5l8 4.5 8-4.5M12 12v9" />
+  </svg>
+);
 
 export function ProductDetailPage() {
   const { slug = '' } = useParams<{ slug: string }>();
   const product = getProductBySlug(slug);
+  const [activeMediaIndex, setActiveMediaIndex] = useState(0);
 
   useEffect(() => {
     document.title = product
@@ -35,6 +45,14 @@ export function ProductDetailPage() {
       </section>
     );
   }
+
+  const media: ProductMedia[] = [
+    { kind: 'model' },
+    ...(product.imageSrc
+      ? [{ kind: 'photo' as const, src: product.imageSrc, alt: product.imageAlt ?? product.name }]
+      : []),
+  ];
+  const activeMedia = media[activeMediaIndex] ?? media[0];
 
   const relatedProducts = getProductsByCategory(product.category).filter(
     (item) => item.id !== product.id,
@@ -63,15 +81,57 @@ export function ProductDetailPage() {
           </nav>
 
           <div className="grid grid-cols-[1fr] items-start gap-[clamp(2rem,4vw,4rem)] min-[56rem]:grid-cols-2">
-            <div className="w-full max-w-[34rem]">
-              <MediaPlaceholder
-                imageSrc={product.imageSrc}
-                imageAlt={product.imageAlt ?? product.name}
-                imageFit={product.imageFit ?? 'cover'}
-                aspectRatio="4 / 5"
-                tone="soft"
-                priority
-              />
+            <div className="min-w-0">
+              {/* The viewer stays mounted under the photo so switching back skips reloading the GLB. */}
+              <div className="relative">
+                <ModelViewer
+                  modelSrc={product.modelSrc}
+                  productName={product.name}
+                  variant="showcase"
+                />
+                {activeMedia.kind === 'photo' ? (
+                  <div className="absolute inset-0 z-20 overflow-hidden rounded-md border border-rule bg-sage-soft">
+                    <img
+                      src={activeMedia.src}
+                      alt={activeMedia.alt}
+                      className="h-full w-full object-contain p-[clamp(1rem,3vw,2rem)] drop-shadow-[0_10px_18px_rgba(37,40,32,0.12)]"
+                    />
+                  </div>
+                ) : null}
+              </div>
+
+              <div
+                className="mt-3 flex snap-x gap-3 overflow-x-auto pb-1 [scrollbar-width:thin]"
+                role="group"
+                aria-label={`${product.name} views`}
+              >
+                {media.map((item, index) => {
+                  const isActive = item === activeMedia;
+                  return (
+                    <button
+                      key={item.kind === 'model' ? 'model' : item.src}
+                      type="button"
+                      onClick={() => setActiveMediaIndex(index)}
+                      aria-pressed={isActive}
+                      aria-label={item.kind === 'model' ? 'Show 3D view' : 'Show product photo'}
+                      className={`grid size-[4.5rem] shrink-0 snap-start place-items-center overflow-hidden rounded-md border bg-sage-soft transition-[border-color,box-shadow] ${
+                        isActive
+                          ? 'border-ink shadow-[inset_0_0_0_1px_var(--color-ink)]'
+                          : 'border-rule hover:border-forest'
+                      }`}
+                    >
+                      {item.kind === 'model' ? (
+                        <span className="flex flex-col items-center gap-0.5 text-forest">
+                          {cubeIcon}
+                          <span className="text-xs font-medium">3D</span>
+                        </span>
+                      ) : (
+                        <img src={item.src} alt="" className="h-full w-full object-contain p-1.5" loading="lazy" />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             <div className="flex min-w-0 flex-col gap-4">
@@ -97,19 +157,13 @@ export function ProductDetailPage() {
                 ) : null}
               </dl>
 
-              <div className="mt-3 flex flex-col items-start gap-4 rounded-md border border-rule bg-sage-soft p-5">
-                <p className="text-sm text-ink">
-                  Inspect {product.name} from every angle in our interactive 360-degree 3D
-                  viewer.
-                </p>
-                <div className="mt-3 flex flex-wrap gap-3">
-                  <Link to={`/3d/${product.slug}`} className={button.primary}>
-                    Explore in 3D
-                  </Link>
-                  <Link to="/collections" className={button.outline}>
-                    Back to Collections
-                  </Link>
-                </div>
+              <p className="text-sm text-brown">
+                Drag to rotate, scroll or pinch to zoom, and right-drag to pan the 3D model.
+              </p>
+              <div className="mt-3">
+                <Link to="/collections" className={button.outline}>
+                  Back to Collections
+                </Link>
               </div>
             </div>
           </div>
