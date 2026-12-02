@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { container } from '../../styles/ui';
 
 interface NavItem {
@@ -62,8 +62,9 @@ export function Navbar() {
       data-nav-mode={isOverlay ? 'overlay' : 'solid'}
     >
       <div className={`${container} flex min-h-nav items-center justify-between gap-6`}>
-        {/* Logo slot intentionally left blank until the official PerennialHaven logo is provided */}
-        <div className="h-8 w-24 shrink-0" data-logo-slot="empty" aria-hidden="true" />
+        <Link to="/" className="inline-flex size-11 shrink-0 items-center justify-center" aria-label="PerennialHaven home">
+          <img src="/favicon.svg" alt="" className="size-10" width={40} height={40} />
+        </Link>
 
         <nav className="hidden md:block" aria-label="Primary navigation">
           <ul className="flex items-center gap-[clamp(1.25rem,2.5vw,2.25rem)]">
@@ -90,12 +91,15 @@ export function Navbar() {
         <button
           ref={toggleBtnRef}
           type="button"
-          className="inline-flex min-h-11 min-w-18 items-center justify-center rounded-sm border border-forest bg-transparent px-4 py-2 text-sm font-medium text-forest transition-[background-color,color] hover:bg-forest hover:text-ivory active:bg-forest-hover active:text-ivory md:hidden"
+          className="-mr-2 inline-flex size-11 items-center justify-center rounded-sm text-forest transition-[background-color] hover:bg-sage active:bg-sage md:hidden"
           aria-expanded={menuOpen}
           aria-controls="mobile-navigation"
+          aria-label={menuOpen ? 'Close menu' : 'Open menu'}
           onClick={() => setMenuOpen((prev) => !prev)}
         >
-          <span>{menuOpen ? 'Close' : 'Menu'}</span>
+          <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+            {menuOpen ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
+          </svg>
         </button>
       </div>
 
