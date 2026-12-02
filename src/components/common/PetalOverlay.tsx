@@ -133,7 +133,9 @@ export function PetalOverlay() {
       createPetal(width, height, false),
     );
 
-    let lastTime = performance.now();
+    const startTime = performance.now();
+    let lastTime = startTime;
+    // Capped per frame so movement stays smooth after a stall; the fade uses wall-clock time instead.
     let elapsed = 0;
 
     const frame = (now: number) => {
@@ -149,7 +151,8 @@ export function PetalOverlay() {
 
       ctx.clearRect(0, 0, width, height);
 
-      const fade = Math.min(1, Math.max(0, 1 - (elapsed - FADE_START_SECONDS) / FADE_DURATION_SECONDS));
+      const wallSeconds = (now - startTime) * 0.001;
+      const fade = Math.min(1, Math.max(0, 1 - (wallSeconds - FADE_START_SECONDS) / FADE_DURATION_SECONDS));
       if (fade <= 0) {
         return;
       }
