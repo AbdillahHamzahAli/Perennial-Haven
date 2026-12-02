@@ -71,7 +71,7 @@ function drawSakuraPetal(ctx: CanvasRenderingContext2D, petal: Petal, viewportWi
 
 export function PetalOverlay() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [paused, setPaused] = useState<boolean>(() => {
+  const [paused] = useState<boolean>(() => {
     if (typeof window === 'undefined') {
       return false;
     }
@@ -161,20 +161,10 @@ export function PetalOverlay() {
   }, [paused]);
 
   return (
-    <>
-      <canvas
-        ref={canvasRef}
-        className={`pointer-events-none fixed inset-0 z-40 ${paused ? 'hidden' : 'block'}`}
-        aria-hidden="true"
-      />
-      <button
-        type="button"
-        className="fixed right-gutter bottom-5 z-90 inline-flex min-h-11 items-center justify-center rounded-sm border border-forest bg-ivory px-[0.95rem] py-[0.45rem] text-sm font-medium text-forest shadow-subtle transition-[background-color,color] hover:bg-forest hover:text-ivory active:bg-forest-hover active:text-ivory"
-        aria-pressed={paused}
-        onClick={() => setPaused((prev) => !prev)}
-      >
-        {paused ? 'Play Petals' : 'Pause Petals'}
-      </button>
-    </>
+    <canvas
+      ref={canvasRef}
+      className={`pointer-events-none fixed inset-0 z-40 ${paused ? 'hidden' : 'block'}`}
+      aria-hidden="true"
+    />
   );
 }
