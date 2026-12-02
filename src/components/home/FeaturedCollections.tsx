@@ -36,7 +36,7 @@ export function FeaturedCollections() {
                   />
                 </Link>
 
-                <div className="flex flex-col gap-[0.45rem] pt-[1.1rem]">
+                <div className="flex flex-1 flex-col gap-[0.45rem] pt-[1.1rem]">
                   <div className="flex items-baseline justify-between gap-4">
                     <h3 className="text-h3 text-forest">{category.label}</h3>
                     <span className="shrink-0 text-sm text-brown">{count} items</span>
@@ -44,7 +44,7 @@ export function FeaturedCollections() {
                   <p className="text-sm leading-[1.6] text-ink">{category.summary}</p>
                   <Link
                     to={`/collections?category=${category.id}`}
-                    className={`${textLink} mt-[0.15rem] self-start`}
+                    className={`${textLink} mt-auto self-start pt-[0.15rem]`}
                   >
                     View {category.label}
                   </Link>

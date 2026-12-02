@@ -3,7 +3,7 @@ import { container } from '../../styles/ui';
 
 export function Footer() {
   return (
-    <footer className="mt-auto border-t border-rule bg-ivory pt-[clamp(2.5rem,5vw,3.75rem)] pb-[clamp(4.75rem,7vw,5.25rem)]">
+    <footer className="mt-auto border-t border-rule bg-ivory py-[clamp(2.5rem,5vw,3.75rem)]">
       <div className={`${container} flex flex-col gap-7 md:flex-row md:items-end md:justify-between`}>
         <div className="flex flex-col gap-[0.45rem]">
           <p className="font-display text-[1.5rem] leading-[1.1] font-medium text-forest">PerennialHaven</p>
