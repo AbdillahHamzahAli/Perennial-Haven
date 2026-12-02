@@ -24,7 +24,9 @@ const cubeIcon = (
 export function ProductDetailPage() {
   const { slug = '' } = useParams<{ slug: string }>();
   const product = getProductBySlug(slug);
-  const [activeMediaIndex, setActiveMediaIndex] = useState(0);
+  // Keyed by slug so a selection made on one product does not carry over to the next.
+  const [mediaSelection, setMediaSelection] = useState({ slug, index: 0 });
+  const activeMediaIndex = mediaSelection.slug === slug ? mediaSelection.index : 0;
 
   useEffect(() => {
     document.title = product
@@ -127,7 +129,7 @@ export function ProductDetailPage() {
                       <button
                         key={item.kind === 'model' ? 'model' : item.src}
                         type="button"
-                        onClick={() => setActiveMediaIndex(index)}
+                        onClick={() => setMediaSelection({ slug, index })}
                         aria-pressed={isActive}
                         aria-label={item.kind === 'model' ? 'Show 3D view' : `Show photo: ${item.alt}`}
                         className={`grid size-[4.5rem] shrink-0 snap-start place-items-center overflow-hidden rounded-md border bg-sage-soft transition-[border-color,box-shadow] ${
