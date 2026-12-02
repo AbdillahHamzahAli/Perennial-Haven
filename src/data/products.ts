@@ -8,12 +8,16 @@ export interface Product {
   description: string;
   priceLabel: string;
   size?: string;
-  /** Official product photo extracted from Perennial-Haven-Product-Catalogue.pdf */
-  imageSrc?: string;
-  imageAlt?: string;
-  imageFit?: 'cover' | 'contain';
-  /** Optional GLB/GLTF model path when supplied for an individual catalogue item. */
+  /** Catalogue photos; the first is the cover shown on the collection card. */
+  images: [ProductImage, ...ProductImage[]];
+  /** GLB model path. When set, the detail page opens on a 3D view; otherwise it shows the photos. */
   modelSrc?: string;
+}
+
+export interface ProductImage {
+  src: string;
+  alt: string;
+  fit: 'cover' | 'contain';
 }
 
 export interface CategoryInfo {
@@ -70,65 +74,117 @@ export const CATEGORY_LABELS: Record<ProductCategory, string> = {
 };
 
 /**
- * Official catalogue data & images sourced directly from docs/CONTENT_AND_CATALOG.md
- * and docs/Perennial-Haven-Product-Catalogue.pdf.
+ * Official catalogue data & images sourced from docs/CONTENT_AND_CATALOG.md and
+ * docs/Perennial-Haven-Product-Catalogue.pdf. Items built from gallery photos have no
+ * official price, so they read "Price on request".
  */
 export const PRODUCTS: Product[] = [
-  // Bouquet Collection
   {
     id: 'bouquet-whisper',
     slug: 'whisper',
     name: 'Whisper',
     category: 'bouquet',
-    description:
-      'Small size fresh flower bouquet. Mix flower (local & premium flower), shade by request.',
+    description: 'Small size fresh flower bouquet. Mix flower (local & premium flower), shade by request.',
     size: '±35 × 35 cm',
     priceLabel: 'Rp150.000',
-    imageSrc: '/images/products/whisper.webp',
-    imageAlt: 'Whisper small fresh flower bouquet in deep burgundy wrapping',
-    imageFit: 'contain',
+    images: [
+      { src: '/images/products/whisper.webp', alt: 'Whisper small fresh flower bouquet in deep burgundy wrapping', fit: 'contain' },
+    ],
+  },
+  {
+    id: 'bouquet-small-bouquet',
+    slug: 'small-bouquet',
+    name: 'Small Bouquet',
+    category: 'bouquet',
+    description: 'Small size fresh flower bouquet. Mix flower (local & premium flower), shade by request.',
+    size: '±35 × 35 cm',
+    priceLabel: 'Rp150.000',
+    images: [
+      { src: '/images/gallery/small-bouquet.webp', alt: 'Small peach and white flower bouquet in textured cream wrap', fit: 'contain' },
+    ],
+    modelSrc: '/models/small-bouquet.glb',
   },
   {
     id: 'bouquet-bloom',
     slug: 'bloom',
     name: 'Bloom',
     category: 'bouquet',
-    description:
-      'Medium size fresh flower bouquet. Mix flower (local & premium flower), shade by request.',
+    description: 'Medium size fresh flower bouquet. Mix flower (local & premium flower), shade by request.',
     size: '±45 × 45 cm',
     priceLabel: 'Rp250.000',
-    imageSrc: '/images/products/bloom.webp',
-    imageAlt: 'Bloom medium fresh flower bouquet in soft green wrapping',
-    imageFit: 'contain',
+    images: [
+      { src: '/images/products/bloom.webp', alt: 'Bloom medium fresh flower bouquet in soft green wrapping', fit: 'contain' },
+    ],
   },
   {
     id: 'bouquet-blossom',
     slug: 'blossom',
     name: 'Blossom',
     category: 'bouquet',
-    description:
-      'Big size fresh flower bouquet. Mix flower (local & premium flower), shade by request.',
+    description: 'Big size fresh flower bouquet. Mix flower (local & premium flower), shade by request.',
     size: '±60 × 60 cm',
     priceLabel: 'Rp350.000',
-    imageSrc: '/images/products/blossom.webp',
-    imageAlt: 'Blossom large fresh flower bouquet with pink and white blooms',
-    imageFit: 'contain',
+    images: [
+      { src: '/images/products/blossom.webp', alt: 'Blossom large fresh flower bouquet with pink and white blooms', fit: 'contain' },
+    ],
   },
   {
     id: 'bouquet-custom-size',
     slug: 'custom-size',
     name: 'Custom Size',
     category: 'bouquet',
-    description:
-      'More than big size fresh flower bouquet. Mix flower (local & premium flower), shade & size by request.',
+    description: 'More than big size fresh flower bouquet. Mix flower (local & premium flower), shade & size by request.',
     size: 'By request',
     priceLabel: 'Mulai dari Rp400.000',
-    imageSrc: '/images/products/custom-size.webp',
-    imageAlt: 'Custom Size extra large fresh flower bouquet in cream wrapping',
-    imageFit: 'contain',
+    images: [
+      { src: '/images/products/custom-size.webp', alt: 'Custom Size extra large fresh flower bouquet in cream wrapping', fit: 'contain' },
+    ],
+    modelSrc: '/models/custom-size.glb',
   },
-
-  // Single Collection
+  {
+    id: 'bouquet-bouquet',
+    slug: 'bouquet',
+    name: 'Bouquet',
+    category: 'bouquet',
+    description: 'Mint-wrapped bouquet with pink gerberas, purple roses, and cream fillers.',
+    priceLabel: 'Price on request',
+    images: [
+      { src: '/images/gallery/bouquet.webp', alt: 'Mint-wrapped bouquet with pink gerberas, purple roses, and cream fillers', fit: 'contain' },
+    ],
+  },
+  {
+    id: 'bouquet-korean-style',
+    slug: 'korean-style',
+    name: 'Korean Style',
+    category: 'bouquet',
+    description: 'Korean style tall wrapped white and yellow chrysanthemum bouquet.',
+    priceLabel: 'Price on request',
+    images: [
+      { src: '/images/gallery/korean-style.webp', alt: 'Korean style tall wrapped white and yellow chrysanthemum bouquet', fit: 'contain' },
+    ],
+  },
+  {
+    id: 'bouquet-large-custom-bouquet',
+    slug: 'large-custom-bouquet',
+    name: 'Large Custom Bouquet',
+    category: 'bouquet',
+    description: 'Large custom bouquet featuring peach roses and white daisies in cream wrapping.',
+    priceLabel: 'Price on request',
+    images: [
+      { src: '/images/gallery/large-custom-bouquet.webp', alt: 'Large custom bouquet featuring peach roses and white daisies in cream wrapping', fit: 'contain' },
+    ],
+  },
+  {
+    id: 'bouquet-bridal-bouquet',
+    slug: 'bridal-bouquet',
+    name: 'Bridal Bouquet',
+    category: 'bouquet',
+    description: 'Bridal bouquet of red roses framed with baby breath and sheer ribbon.',
+    priceLabel: 'Price on request',
+    images: [
+      { src: '/images/gallery/bridal-bouquet.webp', alt: 'Bridal bouquet of red roses framed with baby breath and sheer ribbon', fit: 'cover' },
+    ],
+  },
   {
     id: 'single-petite',
     slug: 'petite',
@@ -136,9 +192,10 @@ export const PRODUCTS: Product[] = [
     category: 'single',
     description: 'Mix 1 vocal flower & 2 fillers, wrapped beautifully.',
     priceLabel: 'Rp60.000',
-    imageSrc: '/images/products/petite.webp',
-    imageAlt: 'Petite arrangement with peach rose and fillers in white wrapping',
-    imageFit: 'contain',
+    images: [
+      { src: '/images/products/petite.webp', alt: 'Petite arrangement with peach rose and fillers in white wrapping', fit: 'contain' },
+    ],
+    modelSrc: '/models/petite.glb',
   },
   {
     id: 'single-single',
@@ -147,12 +204,10 @@ export const PRODUCTS: Product[] = [
     category: 'single',
     description: 'Single premium rose in transparent wrapping with ribbon.',
     priceLabel: 'Rp15.000',
-    imageSrc: '/images/products/single.webp',
-    imageAlt: 'Single pink premium rose in transparent wrapping with pink ribbon',
-    imageFit: 'cover',
+    images: [
+      { src: '/images/products/single.webp', alt: 'Single pink premium rose in transparent wrapping with pink ribbon', fit: 'cover' },
+    ],
   },
-
-  // Gift Collection
   {
     id: 'gift-bag-o-joy',
     slug: 'bag-o-joy',
@@ -160,9 +215,9 @@ export const PRODUCTS: Product[] = [
     category: 'gift',
     description: 'Made to order customization. Discuss your preference with us.',
     priceLabel: 'Mulai dari Rp100.000',
-    imageSrc: '/images/products/bag-o-joy.webp',
-    imageAlt: 'Bag O’ Joy floral arrangement inside a white gift bag',
-    imageFit: 'cover',
+    images: [
+      { src: '/images/products/bag-o-joy.webp', alt: 'Bag O’ Joy floral arrangement inside a white gift bag', fit: 'cover' },
+    ],
   },
   {
     id: 'gift-bloombox',
@@ -171,9 +226,9 @@ export const PRODUCTS: Product[] = [
     category: 'gift',
     description: 'Made to order customization. Discuss your preference with us.',
     priceLabel: 'Mulai dari Rp150.000',
-    imageSrc: '/images/products/bloombox.webp',
-    imageAlt: 'Bloombox pastel rose and floral arrangement in a green cylinder box',
-    imageFit: 'cover',
+    images: [
+      { src: '/images/products/bloombox.webp', alt: 'Bloombox pastel rose and floral arrangement in a green cylinder box', fit: 'cover' },
+    ],
   },
   {
     id: 'gift-flower-hampers',
@@ -182,9 +237,9 @@ export const PRODUCTS: Product[] = [
     category: 'gift',
     description: 'Made to order customization. Discuss your preference with us.',
     priceLabel: 'Mulai dari Rp150.000',
-    imageSrc: '/images/products/flower-hampers.webp',
-    imageAlt: 'Flower Hampers red floral and seasonal gift hamper',
-    imageFit: 'cover',
+    images: [
+      { src: '/images/products/flower-hampers.webp', alt: 'Flower Hampers red floral and seasonal gift hamper', fit: 'cover' },
+    ],
   },
   {
     id: 'gift-cup-and-flower',
@@ -193,9 +248,54 @@ export const PRODUCTS: Product[] = [
     category: 'gift',
     description: 'Made to order customization. Discuss your preference with us.',
     priceLabel: 'Mulai dari Rp75.000',
-    imageSrc: '/images/products/cup-and-flower.webp',
-    imageAlt: 'Cup & Flower pink tumbler and fresh bloom gift set',
-    imageFit: 'cover',
+    images: [
+      { src: '/images/products/cup-and-flower.webp', alt: 'Cup & Flower pink tumbler and fresh bloom gift set', fit: 'cover' },
+      { src: '/images/gallery/cup-and-flower.webp', alt: 'Pink cup and fresh white chrysanthemum flower gift sets', fit: 'cover' },
+    ],
+  },
+  {
+    id: 'gift-flower-basket',
+    slug: 'flower-basket',
+    name: 'Flower Basket',
+    category: 'gift',
+    description: 'Woven flower basket arranged with peach, yellow, and white blooms.',
+    priceLabel: 'Price on request',
+    images: [
+      { src: '/images/gallery/flower-basket.webp', alt: 'Woven flower basket arranged with peach, yellow, and white blooms', fit: 'contain' },
+    ],
+  },
+  {
+    id: 'gift-table-flower-arrangement',
+    slug: 'table-flower-arrangement',
+    name: 'Table Flower Arrangement',
+    category: 'gift',
+    description: 'Table flower arrangement with red roses, berries, pine greenery, and taper candle.',
+    priceLabel: 'Price on request',
+    images: [
+      { src: '/images/gallery/table-flower-arrangement.webp', alt: 'Table flower arrangement with red roses, berries, pine greenery, and taper candle', fit: 'contain' },
+    ],
+  },
+  {
+    id: 'gift-hampers-flower-basket',
+    slug: 'hampers-flower-basket',
+    name: 'Hampers Flower Basket',
+    category: 'gift',
+    description: 'Hampers flower basket combining purple tulips, pink rose, and bath gift items.',
+    priceLabel: 'Price on request',
+    images: [
+      { src: '/images/gallery/hampers-flower-basket.webp', alt: 'Hampers flower basket combining purple tulips, pink rose, and bath gift items', fit: 'contain' },
+    ],
+  },
+  {
+    id: 'gift-flower-lei',
+    slug: 'flower-lei',
+    name: 'Flower Lei',
+    category: 'gift',
+    description: 'Traditional red rose and white jasmine flower lei garland.',
+    priceLabel: 'Price on request',
+    images: [
+      { src: '/images/gallery/flower-lei.webp', alt: 'Traditional red rose and white jasmine flower lei garland', fit: 'contain' },
+    ],
   },
 ];
 

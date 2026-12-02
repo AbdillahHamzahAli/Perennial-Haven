@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import { CATEGORY_LABELS, type Product } from '../../data/products';
 import { MediaPlaceholder } from '../common/MediaPlaceholder';
-import { textLink } from '../../styles/ui';
 
 export interface ProductCardProps {
   product: Product;
@@ -16,9 +15,9 @@ export function ProductCard({ product }: ProductCardProps) {
         aria-label={`View details for ${product.name}`}
       >
         <MediaPlaceholder
-          imageSrc={product.imageSrc}
-          imageAlt={product.imageAlt ?? product.name}
-          imageFit={product.imageFit ?? 'cover'}
+          imageSrc={product.images[0].src}
+          imageAlt={product.images[0].alt}
+          imageFit={product.images[0].fit}
           aspectRatio="4 / 5"
           tone="soft"
         />
@@ -38,18 +37,9 @@ export function ProductCard({ product }: ProductCardProps) {
 
         <p className="text-sm leading-[1.55] text-ink">{product.description}</p>
 
-        <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-rule pt-[0.85rem]">
-          <p className="text-body font-medium text-forest tabular-nums">{product.priceLabel}</p>
-
-          <div className="flex items-center gap-4">
-            <Link to={`/collections/${product.slug}`} className={textLink}>
-              View Details
-            </Link>
-            <Link to={`/3d/${product.slug}`} className={textLink}>
-              Explore in 3D
-            </Link>
-          </div>
-        </div>
+        <p className="mt-auto border-t border-rule pt-[0.85rem] text-body font-medium text-forest tabular-nums">
+          {product.priceLabel}
+        </p>
       </div>
     </article>
   );

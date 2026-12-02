@@ -1,10 +1,6 @@
 import { useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import {
-  CATEGORY_LABELS,
-  PRODUCTS,
-  getProductBySlug,
-} from '../data/products';
+import { CATEGORY_LABELS, getProductsWithModels } from '../data/products';
 import { ModelViewer } from '../components/viewer/ModelViewer';
 import { button, container, pageHeader, textLink } from '../styles/ui';
 
@@ -13,7 +9,8 @@ const helpTitle = 'font-body text-sm font-medium text-forest';
 export function ViewerPage() {
   const { slug } = useParams<{ slug?: string }>();
 
-  const selectedProduct = slug ? getProductBySlug(slug) : PRODUCTS[0];
+  const modeled = getProductsWithModels();
+  const selectedProduct = slug ? modeled.find((item) => item.slug === slug) : modeled[0];
   const isInvalidSlug = Boolean(slug) && !selectedProduct;
 
   useEffect(() => {
@@ -99,7 +96,7 @@ export function ViewerPage() {
                     role="navigation"
                     aria-label="Switch 3D arrangement"
                   >
-                    {PRODUCTS.map((item) => {
+                    {modeled.map((item) => {
                       const isCurrent = selectedProduct?.id === item.id;
                       return (
                         <Link

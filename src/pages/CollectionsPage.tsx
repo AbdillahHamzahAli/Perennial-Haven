@@ -84,11 +84,6 @@ export function CollectionsPage() {
               products={visibleProducts}
               onResetFilter={() => handleCategoryChange('all')}
             />
-
-            <p className="mt-[clamp(2.5rem,5vw,4rem)] border-t border-rule pt-5 text-sm text-brown">
-              Gift arrangements and Custom Size bouquets are made to order; displayed Rupiah
-              figures indicate starting prices.
-            </p>
           </div>
         </section>
       </RevealSection>
