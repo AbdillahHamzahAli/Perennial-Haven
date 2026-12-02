@@ -15,7 +15,7 @@ import { RevealSection } from '../components/common/RevealSection';
 import { container, pageHeader } from '../styles/ui';
 
 function parseCategory(raw: string | null): CategoryFilterValue {
-  if (raw === 'bouquet' || raw === 'single') {
+  if (raw === 'bouquet' || raw === 'single' || raw === 'gift') {
     return raw;
   }
   return 'all';
@@ -36,6 +36,7 @@ export function CollectionsPage() {
       all: PRODUCTS.length,
       bouquet: getProductsByCategory('bouquet').length,
       single: getProductsByCategory('single').length,
+      gift: getProductsByCategory('gift').length,
     }),
     [],
   );
@@ -59,7 +60,7 @@ export function CollectionsPage() {
         <div className={container}>
           <h1 className={pageHeader.title}>Collections</h1>
           <p className={pageHeader.lead}>
-            Browse PerennialHaven bouquets and single stems, each viewable as an interactive 3D model.
+            Browse PerennialHaven bouquets, single stems, and made to order gift arrangements.
             Prices shown follow the official catalogue for reference.
           </p>
         </div>
@@ -83,11 +84,6 @@ export function CollectionsPage() {
               products={visibleProducts}
               onResetFilter={() => handleCategoryChange('all')}
             />
-
-            <p className="mt-[clamp(2.5rem,5vw,4rem)] border-t border-rule pt-5 text-sm text-brown">
-              Custom Size bouquets are made to order; displayed Rupiah figures indicate starting
-              prices.
-            </p>
           </div>
         </section>
       </RevealSection>

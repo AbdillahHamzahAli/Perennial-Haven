@@ -12,6 +12,7 @@ const OPTIONS: { id: CategoryFilterValue; label: string }[] = [
   { id: 'all', label: 'All' },
   { id: 'bouquet', label: 'Bouquet' },
   { id: 'single', label: 'Single' },
+  { id: 'gift', label: 'Gift' },
 ];
 
 export function CategoryFilter({ activeCategory, counts, onChange }: CategoryFilterProps) {
