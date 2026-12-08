@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { CATEGORY_LABELS, getProductsWithModels } from '../data/products';
+import { CATEGORY_LABELS, DEFAULT_BOUQUET_HEIGHT_CM, getProductsWithModels } from '../data/products';
 import { ModelViewer } from '../components/viewer/ModelViewer';
 import { button, container, pageHeader, textLink } from '../styles/ui';
 import {
@@ -11,7 +11,6 @@ import {
 } from '../lib/mannequin';
 
 const helpTitle = 'font-body text-sm font-medium text-forest';
-const DEFAULT_BOUQUET_HEIGHT_CM = 40;
 
 export function ViewerPage() {
   const { slug } = useParams<{ slug?: string }>();

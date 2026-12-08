@@ -4,6 +4,10 @@ import type { OrbitControls as OrbitControlsType } from 'three/examples/jsm/cont
 import { ViewerControls } from './ViewerControls';
 import { ViewerFallback } from './ViewerFallback';
 import type { HeldBouquetRig } from '../../lib/mannequin';
+import { DEFAULT_BOUQUET_HEIGHT_CM } from '../../data/products';
+
+/** Shown when the person model fails to load or the bouquet can't be placed in its hands. */
+const SIZE_PREVIEW_ERROR = 'Could not show the bouquet in a person\'s hands for the size preview.';
 
 export interface ModelViewerProps {
   /** Optional external GLB/GLTF asset path (takes priority when supplied). */
@@ -24,7 +28,6 @@ export interface ModelViewerProps {
   personHeightCm?: number;
 }
 
-const DEFAULT_BOUQUET_HEIGHT_CM = 40;
 
 
 interface ViewerRuntime {
@@ -371,9 +374,10 @@ export function ModelViewer({
                     setStatus('ready');
                   }
                 },
-                () => {
+                (error: unknown) => {
+                  console.error('Size preview failed', error);
                   if (!cancelled) {
-                    setErrorMessage('Could not load the person model used for the size preview.');
+                    setErrorMessage(SIZE_PREVIEW_ERROR);
                     setStatus('error');
                   }
                 },
@@ -413,9 +417,10 @@ export function ModelViewer({
           }
           try {
             await presentModel(sculptedModel);
-          } catch {
+          } catch (error) {
+            console.error('Size preview failed', error);
             if (!cancelled) {
-              setErrorMessage('Could not load the person model used for the size preview.');
+              setErrorMessage(SIZE_PREVIEW_ERROR);
               setStatus('error');
             }
             return;

@@ -14,10 +14,13 @@ export interface Product {
   modelSrc?: string;
   /**
    * Real height of the 3D arrangement (stem end to top), in cm. Used to show it at
-   * true scale in a person's hands on the 3D page. Defaults to 40 cm when missing.
+   * true scale in a person's hands on the 3D page. Defaults to DEFAULT_BOUQUET_HEIGHT_CM when missing.
    */
   heightCm?: number;
 }
+
+/** Bouquet height used for the size preview when a product has no `heightCm`. */
+export const DEFAULT_BOUQUET_HEIGHT_CM = 40;
 
 export interface ProductImage {
   src: string;
