@@ -3,6 +3,7 @@ import type * as ThreeNamespace from 'three';
 import type { OrbitControls as OrbitControlsType } from 'three/examples/jsm/controls/OrbitControls.js';
 import { ViewerControls } from './ViewerControls';
 import { ViewerFallback } from './ViewerFallback';
+import { disposeObject3D } from '../../lib/disposeObject3D';
 
 export interface ModelViewerProps {
   /** Optional external GLB/GLTF asset path (takes priority when supplied). */
@@ -26,30 +27,6 @@ interface ViewerRuntime {
 }
 
 type ViewerStatus = 'empty' | 'loading' | 'ready' | 'error';
-
-function disposeObject3D(root: ThreeNamespace.Object3D, THREE: typeof ThreeNamespace) {
-  root.traverse((node) => {
-    if (!(node instanceof THREE.Mesh)) {
-      return;
-    }
-
-    node.geometry?.dispose();
-
-    const materials = Array.isArray(node.material) ? node.material : [node.material];
-    for (const material of materials) {
-      if (!material) {
-        continue;
-      }
-
-      for (const value of Object.values(material)) {
-        if (value && typeof value === 'object' && 'isTexture' in value && value.isTexture) {
-          (value as ThreeNamespace.Texture).dispose();
-        }
-      }
-      material.dispose();
-    }
-  });
-}
 
 function frameModelInScene(
   THREE: typeof ThreeNamespace,
