@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Source 3D models; run `npm run optimize:models` to build public/models/
+models-src/

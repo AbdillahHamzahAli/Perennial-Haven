@@ -1,8 +1,10 @@
 # PerennialHaven 3D Models Directory
 
-Place official bouquet `.glb` or `.gltf` models in this folder (for example: `public/models/whisper.glb`).
+The `.glb` files here are generated. Do not edit or add them by hand.
 
-To connect a model to a catalogue item:
-1. Open `src/data/products.ts`.
-2. Add `modelSrc: '/models/<filename>.glb'` to the matching product entry.
-3. Open `/3d/<slug>` or click `Explore in 3D` from the catalogue or product detail page.
+To add or update a bouquet model:
+1. Put the original `.glb` in `models-src/` (for example: `models-src/whisper.glb`). That folder is git-ignored.
+2. Run `npm run optimize:models`. It writes a compressed copy to `public/models/` using meshopt geometry compression, mesh simplification, and 2048px WebP textures.
+3. Add `modelSrc: '/models/<filename>.glb'` to the matching product in `src/data/products.ts`.
+
+`SIMPLIFY_ERROR` sets how much the mesh is simplified. The default is `0.001`; use a lower value such as `0.0001` to keep more detail in a bigger file.
