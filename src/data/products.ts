@@ -12,6 +12,11 @@ export interface Product {
   images: [ProductImage, ...ProductImage[]];
   /** GLB model path. When set, the detail page opens on a 3D view; otherwise it shows the photos. */
   modelSrc?: string;
+  /**
+   * Real height of the 3D arrangement (stem end to top), in cm. Used to show it at
+   * true scale in a person's hands on the 3D page. Defaults to 40 cm when missing.
+   */
+  heightCm?: number;
 }
 
 export interface ProductImage {
@@ -103,6 +108,7 @@ export const PRODUCTS: Product[] = [
       { src: '/images/gallery/small-bouquet.webp', alt: 'Small peach and white flower bouquet in textured cream wrap', fit: 'contain' },
     ],
     modelSrc: '/models/small-bouquet.glb',
+    heightCm: 35,
   },
   {
     id: 'bouquet-bloom',
@@ -140,6 +146,7 @@ export const PRODUCTS: Product[] = [
       { src: '/images/products/custom-size.webp', alt: 'Custom Size extra large fresh flower bouquet in cream wrapping', fit: 'contain' },
     ],
     modelSrc: '/models/custom-size.glb',
+    heightCm: 50,
   },
   {
     id: 'bouquet-bouquet',
@@ -196,6 +203,7 @@ export const PRODUCTS: Product[] = [
       { src: '/images/products/petite.webp', alt: 'Petite arrangement with peach rose and fillers in white wrapping', fit: 'contain' },
     ],
     modelSrc: '/models/petite.glb',
+    heightCm: 30,
   },
   {
     id: 'single-single',

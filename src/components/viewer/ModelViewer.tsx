@@ -3,6 +3,7 @@ import type * as ThreeNamespace from 'three';
 import type { OrbitControls as OrbitControlsType } from 'three/examples/jsm/controls/OrbitControls.js';
 import { ViewerControls } from './ViewerControls';
 import { ViewerFallback } from './ViewerFallback';
+import type { HeldBouquetRig } from '../../lib/mannequin';
 
 export interface ModelViewerProps {
   /** Optional external GLB/GLTF asset path (takes priority when supplied). */
@@ -15,7 +16,15 @@ export interface ModelViewerProps {
    * showcase: no buttons; a ground ring under the model with a rotate hint on its front edge.
    */
   variant?: 'panel' | 'showcase';
+  /** Show the arrangement held by a person at real-world scale. */
+  showHolder?: boolean;
+  /** Real height of the arrangement, stem end to top, used when `showHolder` is on. */
+  bouquetHeightCm?: number;
+  /** Height of the person holding it; changing it rescales the person without reloading. */
+  personHeightCm?: number;
 }
+
+const DEFAULT_BOUQUET_HEIGHT_CM = 40;
 
 
 interface ViewerRuntime {
@@ -23,6 +32,7 @@ interface ViewerRuntime {
   controls: OrbitControlsType;
   initialPosition: ThreeNamespace.Vector3;
   initialTarget: ThreeNamespace.Vector3;
+  holder?: HeldBouquetRig;
 }
 
 type ViewerStatus = 'empty' | 'loading' | 'ready' | 'error';
@@ -94,6 +104,36 @@ function frameModelInScene(
   }
 }
 
+/**
+ * Frames the held-bouquet scene for the tallest selectable person, so moving the
+ * height slider visibly grows or shrinks the figure instead of re-zooming.
+ */
+function frameHeldScene(
+  THREE: typeof ThreeNamespace,
+  camera: ThreeNamespace.PerspectiveCamera,
+  controls: OrbitControlsType,
+  runtime: ViewerRuntime,
+  maxHeightM: number,
+) {
+  const center = new THREE.Vector3(0, maxHeightM * 0.5, 0.1);
+  const radius = maxHeightM * 0.55;
+  const fovRad = THREE.MathUtils.degToRad(camera.fov);
+  const fitDistance = (radius / Math.sin(fovRad / 2)) * 1.05;
+
+  camera.position.set(fitDistance * 0.32, center.y + radius * 0.12, fitDistance * 0.95);
+  camera.near = 0.02;
+  camera.far = fitDistance * 20;
+  camera.updateProjectionMatrix();
+
+  controls.target.copy(center);
+  controls.minDistance = 0.35;
+  controls.maxDistance = fitDistance * 3;
+  controls.update();
+
+  runtime.initialPosition.copy(camera.position);
+  runtime.initialTarget.copy(controls.target);
+}
+
 /** Thin white ring on the floor under the model, like a turntable outline. */
 function addGroundRing(
   THREE: typeof ThreeNamespace,
@@ -124,11 +164,17 @@ export function ModelViewer({
   proceduralSlug,
   productName,
   variant = 'panel',
+  showHolder = false,
+  bouquetHeightCm = DEFAULT_BOUQUET_HEIGHT_CM,
+  personHeightCm,
 }: ModelViewerProps) {
   const isShowcase = variant === 'showcase';
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const canvasHostRef = useRef<HTMLDivElement | null>(null);
   const runtimeRef = useRef<ViewerRuntime | null>(null);
+  // Read at scene build time; later changes go through the effect below without a rebuild.
+  const personHeightRef = useRef(personHeightCm);
+  personHeightRef.current = personHeightCm;
 
   const hasSource = Boolean(modelSrc || proceduralSlug);
   const [status, setStatus] = useState<ViewerStatus>(hasSource ? 'loading' : 'empty');
@@ -263,14 +309,46 @@ export function ModelViewer({
         };
         runtimeRef.current = runtime;
 
-        const presentModel = (model: ThreeNamespace.Object3D) => {
+        const presentModel = async (model: ThreeNamespace.Object3D) => {
           if (!scene || !controls) {
             return;
           }
-          frameModelInScene(THREE, model, scene, camera, controls, runtime);
-          if (isShowcase) {
-            addGroundRing(THREE, scene, model);
+
+          if (!showHolder) {
+            frameModelInScene(THREE, model, scene, camera, controls, runtime);
+            if (isShowcase) {
+              addGroundRing(THREE, scene, model);
+            }
+            return;
           }
+
+          const [{ GLTFLoader }, mannequin] = await Promise.all([
+            import('three/examples/jsm/loaders/GLTFLoader.js'),
+            import('../../lib/mannequin'),
+          ]);
+          const mannequinGltf = await new GLTFLoader().loadAsync(mannequin.MANNEQUIN_SRC);
+          if (cancelled || !scene || !controls) {
+            disposeObject3D(model, THREE);
+            disposeObject3D(mannequinGltf.scene, THREE);
+            return;
+          }
+
+          const holder = mannequin.createHeldBouquetRig(
+            THREE,
+            mannequinGltf.scene,
+            model,
+            bouquetHeightCm,
+            personHeightRef.current ?? mannequin.PERSON_HEIGHT_DEFAULT_CM,
+          );
+          disposeObject3D(mannequinGltf.scene, THREE);
+          scene.add(holder.root);
+          runtime.holder = holder;
+          frameHeldScene(THREE, camera, controls, runtime, mannequin.PERSON_HEIGHT_MAX_CM / 100);
+
+          // Turntable ring around the person's feet (footprint ~0.9 m square, on the floor).
+          const footprint = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0, 0.9));
+          addGroundRing(THREE, scene, footprint);
+          footprint.geometry.dispose();
         };
 
         if (modelSrc) {
@@ -286,9 +364,20 @@ export function ModelViewer({
                 disposeObject3D(gltf.scene, THREE);
                 return;
               }
-              presentModel(gltf.scene);
-              setLoadProgress(100);
-              setStatus('ready');
+              presentModel(gltf.scene).then(
+                () => {
+                  if (!cancelled) {
+                    setLoadProgress(100);
+                    setStatus('ready');
+                  }
+                },
+                () => {
+                  if (!cancelled) {
+                    setErrorMessage('Could not load the person model used for the size preview.');
+                    setStatus('error');
+                  }
+                },
+              );
             },
             (progressEvent) => {
               if (cancelled) {
@@ -322,8 +411,18 @@ export function ModelViewer({
             setStatus('empty');
             return;
           }
-          presentModel(sculptedModel);
-          setStatus('ready');
+          try {
+            await presentModel(sculptedModel);
+          } catch {
+            if (!cancelled) {
+              setErrorMessage('Could not load the person model used for the size preview.');
+              setStatus('error');
+            }
+            return;
+          }
+          if (!cancelled) {
+            setStatus('ready');
+          }
         }
 
         resizeObserver = new ResizeObserver((entries) => {
@@ -383,7 +482,13 @@ export function ModelViewer({
 
       runtimeRef.current = null;
     };
-  }, [modelSrc, proceduralSlug, retryToken, isShowcase]);
+  }, [modelSrc, proceduralSlug, retryToken, isShowcase, showHolder, bouquetHeightCm]);
+
+  useEffect(() => {
+    if (personHeightCm !== undefined && status === 'ready') {
+      runtimeRef.current?.holder?.setPersonHeight(personHeightCm);
+    }
+  }, [personHeightCm, status]);
 
   const handleZoom = useCallback((factor: number) => {
     const runtime = runtimeRef.current;
