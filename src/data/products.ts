@@ -127,6 +127,7 @@ export const PRODUCTS: Product[] = [
     images: [
       { src: '/images/products/blossom.webp', alt: 'Blossom large fresh flower bouquet with pink and white blooms', fit: 'contain' },
     ],
+    modelSrc: '/models/blossom.glb',
   },
   {
     id: 'bouquet-custom-size',
@@ -151,6 +152,7 @@ export const PRODUCTS: Product[] = [
     images: [
       { src: '/images/gallery/bouquet.webp', alt: 'Mint-wrapped bouquet with pink gerberas, purple roses, and cream fillers', fit: 'contain' },
     ],
+    modelSrc: '/models/bouquet.glb',
   },
   {
     id: 'bouquet-korean-style',
