@@ -95,19 +95,7 @@ export const PRODUCTS: Product[] = [
     images: [
       { src: '/images/products/whisper.webp', alt: 'Whisper small fresh flower bouquet in deep burgundy wrapping', fit: 'contain' },
     ],
-  },
-  {
-    id: 'bouquet-small-bouquet',
-    slug: 'small-bouquet',
-    name: 'Small Bouquet',
-    category: 'bouquet',
-    description: 'Small size fresh flower bouquet. Mix flower (local & premium flower), shade by request.',
-    size: '±35 × 35 cm',
-    priceLabel: 'Rp150.000',
-    images: [
-      { src: '/images/gallery/small-bouquet.webp', alt: 'Small peach and white flower bouquet in textured cream wrap', fit: 'contain' },
-    ],
-    modelSrc: '/models/small-bouquet.glb',
+    modelSrc: '/models/whisper.glb',
     heightCm: 35,
   },
   {
