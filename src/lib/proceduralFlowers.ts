@@ -108,7 +108,7 @@ function createStem(
 /**
  * Layered spiral rose with cupped inner bud and gracefully reflexed outer petals.
  */
-function createRose(
+export function createRose(
   THREE: ThreeLib,
   outerHex: string,
   innerHex: string,
@@ -180,7 +180,7 @@ function createRose(
 /**
  * Radiant Gerbera / Chrysanthemum daisy with double ring of ray petals.
  */
-function createGerbera(
+export function createGerbera(
   THREE: ThreeLib,
   petalHex: string,
   centerHex: string,
@@ -271,7 +271,7 @@ function createPeonyCarnation(
 /**
  * Cupped silky tulip bloom (6 overlapping upward petals).
  */
-function createTulip(THREE: ThreeLib, hex: string, scale = 1, seed = 0) {
+export function createTulip(THREE: ThreeLib, hex: string, scale = 1, seed = 0) {
   const group = new THREE.Group();
   group.scale.setScalar(scale);
 
@@ -294,7 +294,7 @@ function createTulip(THREE: ThreeLib, hex: string, scale = 1, seed = 0) {
 /**
  * Tiny delicate chamomile / baby daisy filler flower.
  */
-function createMiniDaisy(THREE: ThreeLib, scale = 1) {
+export function createMiniDaisy(THREE: ThreeLib, scale = 1) {
   const group = new THREE.Group();
   group.scale.setScalar(scale);
 
@@ -397,7 +397,7 @@ function createRibbonBow(THREE: ThreeLib, hex: string, scale = 1, translucent = 
 /**
  * Multi-layered florist bouquet wrapper (folded flared sheets + gathered handle + ribbon).
  */
-function createBouquetWrapper(
+export function createBouquetWrapper(
   THREE: ThreeLib,
   opts: {
     outerHex: string;
@@ -484,6 +484,70 @@ function createBouquetWrapper(
 
   const bow = createRibbonBow(THREE, opts.ribbonHex, 0.92 * wScale, opts.ribbonTranslucent);
   bow.position.set(0, -0.02, 0.19 * wScale);
+  group.add(bow);
+
+  return group;
+}
+
+/**
+ * One-sided florist wrap: a tall fan of sheets behind the flowers and a soft fold
+ * across the front that hides the stems, tied at the binding point (origin).
+ */
+export function createFrontWrapper(
+  THREE: ThreeLib,
+  opts: {
+    backHex: string;
+    frontHex: string;
+    ribbonHex: string;
+    widthScale?: number;
+    heightScale?: number;
+  },
+) {
+  const group = new THREE.Group();
+  const wScale = opts.widthScale ?? 1;
+  const hScale = opts.heightScale ?? 1;
+  const backMat = makeWrapMaterial(THREE, opts.backHex, 0.82);
+  const frontMat = makeWrapMaterial(THREE, opts.frontHex, 0.7);
+
+  // Sleeve around the gathered stems below the tie
+  const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.2, 0.6, 16), backMat);
+  sleeve.position.y = -0.32;
+  group.add(sleeve);
+
+  // Back fan: sheets rise from the tie and spread sideways behind the flowers
+  const backCount = 7;
+  for (let i = 0; i < backCount; i++) {
+    const spread = (i / (backCount - 1) - 0.5) * 1.6;
+    const sheet = new THREE.Mesh(
+      createOrganicPetalGeo(THREE, 1.3 * hScale, 0.66 * wScale, 0.12, 0.08, 0.03, i * 1.7),
+      backMat,
+    );
+    sheet.position.set(0, -0.08, -0.1 - (0.8 - Math.abs(spread)) * 0.04);
+    sheet.rotation.set(-0.04, 0, -spread);
+    group.add(sheet);
+  }
+
+  // Front fold: cupped toward the stems and leaning out toward the viewer
+  for (let i = 0; i < 3; i++) {
+    const spread = (i - 1) * 0.5;
+    const fold = new THREE.Mesh(
+      createOrganicPetalGeo(THREE, 0.46, 0.62 * wScale, 0.16, 0.05, 0.035, i * 2.3 + 0.5),
+      frontMat,
+    );
+    fold.position.set(0, -0.1, 0.08);
+    fold.rotation.set(0.42, Math.PI, -spread);
+    group.add(fold);
+  }
+
+  const band = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.15, 0.15, 0.07, 16),
+    makeRibbonMaterial(THREE, opts.ribbonHex),
+  );
+  band.position.y = -0.1;
+  group.add(band);
+
+  const bow = createRibbonBow(THREE, opts.ribbonHex, 0.85);
+  bow.position.set(0, -0.12, 0.17);
   group.add(bow);
 
   return group;

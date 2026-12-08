@@ -12,6 +12,7 @@ const NAV_ITEMS: NavItem[] = [
   { to: '/', label: 'Home', end: true },
   { to: '/collections', label: 'Collections' },
   { to: '/3d', label: '3D Experience' },
+  { to: '/arrange', label: 'Arrange' },
   { to: '/gallery', label: 'Gallery' },
   { to: '/about', label: 'About' },
 ];

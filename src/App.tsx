@@ -13,6 +13,10 @@ const ViewerPage = lazy(() =>
   import('./pages/ViewerPage').then((module) => ({ default: module.ViewerPage })),
 );
 
+const ArrangePage = lazy(() =>
+  import('./pages/ArrangePage').then((module) => ({ default: module.ArrangePage })),
+);
+
 function ViewerRouteFallback() {
   return (
     <section className={pageHeader.root} aria-busy="true">
@@ -44,6 +48,14 @@ export function App() {
             element={
               <Suspense fallback={<ViewerRouteFallback />}>
                 <ViewerPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="arrange"
+            element={
+              <Suspense fallback={<ViewerRouteFallback />}>
+                <ArrangePage />
               </Suspense>
             }
           />

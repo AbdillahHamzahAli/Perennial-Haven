@@ -1,0 +1,418 @@
+import { useEffect, useRef, useState } from 'react';
+import type * as ThreeNamespace from 'three';
+import type { OrbitControls as OrbitControlsType } from 'three/examples/jsm/controls/OrbitControls.js';
+import {
+  createArrangementWrapper,
+  createFlowerHead,
+  createPlacementGuide,
+  createStemObject,
+  orientHead,
+  overlapsExisting,
+  placementFromRay,
+  type ArrangementStyle,
+  type FlowerKind,
+  type PlacedStem,
+  type Placement,
+} from '../../lib/bouquetArranger';
+import { disposeObject3D } from '../../lib/disposeObject3D';
+
+export interface ArrangerCanvasProps {
+  style: ArrangementStyle;
+  stems: PlacedStem[];
+  kind: FlowerKind;
+  color: string;
+  showGuides: boolean;
+  onPlace: (placement: Placement) => void;
+}
+
+interface Runtime {
+  THREE: typeof ThreeNamespace;
+  scene: ThreeNamespace.Scene;
+  camera: ThreeNamespace.PerspectiveCamera;
+  controls: OrbitControlsType;
+  flowers: ThreeNamespace.Group;
+  flowerById: Map<number, ThreeNamespace.Object3D>;
+  wrapper: ThreeNamespace.Object3D | null;
+  ghost: ThreeNamespace.Object3D | null;
+  ghostLine: ThreeNamespace.Line;
+  guide: ThreeNamespace.Object3D | null;
+}
+
+type Status = 'loading' | 'ready' | 'error';
+
+/** A press that moves less than this many pixels is a click, not an orbit drag. */
+const CLICK_SLOP_PX = 6;
+const BLOCKED_HEX = 0xb3263f;
+const STEM_LINE_HEX = 0x294f3f;
+
+/** Front bouquets are viewed head-on; dome bouquets read best from above. */
+const CAMERA_VIEWS: Record<ArrangementStyle, { position: [number, number, number]; target: [number, number, number] }> = {
+  front: { position: [0, 1.0, 3.3], target: [0, 0.55, 0] },
+  round: { position: [0, 1.55, 2.75], target: [0, 0.35, 0] },
+};
+
+function styleGhost(ghost: ThreeNamespace.Object3D, THREE: typeof ThreeNamespace, blocked: boolean) {
+  ghost.traverse((node) => {
+    if (!(node instanceof THREE.Mesh)) {
+      return;
+    }
+    const material = node.material as ThreeNamespace.MeshStandardMaterial;
+    material.transparent = true;
+    material.opacity = 0.55;
+    material.depthWrite = false;
+    material.emissive.setHex(blocked ? BLOCKED_HEX : 0x000000);
+    material.emissiveIntensity = blocked ? 0.7 : 0;
+  });
+}
+
+export function ArrangerCanvas({ style, stems, kind, color, showGuides, onPlace }: ArrangerCanvasProps) {
+  const hostRef = useRef<HTMLDivElement | null>(null);
+  const runtimeRef = useRef<Runtime | null>(null);
+  const [status, setStatus] = useState<Status>('loading');
+
+  // The pointer handlers live inside the one-time scene setup, so they read props through refs.
+  const styleRef = useRef(style);
+  styleRef.current = style;
+  const stemsRef = useRef(stems);
+  const kindRef = useRef(kind);
+  const onPlaceRef = useRef(onPlace);
+  stemsRef.current = stems;
+  kindRef.current = kind;
+  onPlaceRef.current = onPlace;
+
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host) {
+      return;
+    }
+
+    let cancelled = false;
+    let frameId = 0;
+    let renderer: ThreeNamespace.WebGLRenderer | null = null;
+    let controls: OrbitControlsType | null = null;
+    let envTarget: ThreeNamespace.WebGLRenderTarget | null = null;
+    let resizeObserver: ResizeObserver | null = null;
+    let removePointerListeners = () => {};
+
+    async function init(container: HTMLDivElement) {
+      try {
+        const [THREE, { OrbitControls }, { RoomEnvironment }] = await Promise.all([
+          import('three'),
+          import('three/examples/jsm/controls/OrbitControls.js'),
+          import('three/examples/jsm/environments/RoomEnvironment.js'),
+        ]);
+        if (cancelled) {
+          return;
+        }
+
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0xe7eee0);
+
+        const width = Math.max(container.clientWidth, 300);
+        const height = Math.max(container.clientHeight, 300);
+        const camera = new THREE.PerspectiveCamera(40, width / height, 0.05, 50);
+        camera.position.set(...CAMERA_VIEWS[styleRef.current].position);
+
+        renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.setSize(width, height);
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.06;
+        container.appendChild(renderer.domElement);
+
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        envTarget = pmrem.fromScene(new RoomEnvironment(), 0.04);
+        scene.environment = envTarget.texture;
+        scene.environmentIntensity = 0.48;
+        pmrem.dispose();
+
+        scene.add(new THREE.HemisphereLight(0xfffeed, 0xc7d6bc, 1.25));
+        const keyLight = new THREE.DirectionalLight(0xfff9f0, 1.48);
+        keyLight.position.set(4, 6, 5);
+        scene.add(keyLight);
+        const rimLight = new THREE.DirectionalLight(0xffe9ef, 0.85);
+        rimLight.position.set(-4, 3.5, -4);
+        scene.add(rimLight);
+
+        controls = new OrbitControls(camera, renderer.domElement);
+        controls.target.set(...CAMERA_VIEWS[styleRef.current].target);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.07;
+        controls.enablePan = false;
+        controls.minDistance = 1.4;
+        controls.maxDistance = 5;
+        controls.maxPolarAngle = Math.PI * 0.55;
+        controls.update();
+
+        const flowers = new THREE.Group();
+        scene.add(flowers);
+
+        // Preview stem from the binding point to the ghost head, drawn over the wrap.
+        const ghostLine = new THREE.Line(
+          new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]),
+          new THREE.LineBasicMaterial({ color: STEM_LINE_HEX, depthTest: false, transparent: true }),
+        );
+        ghostLine.renderOrder = 10;
+        ghostLine.visible = false;
+        scene.add(ghostLine);
+
+        const runtime: Runtime = {
+          THREE,
+          scene,
+          camera,
+          controls,
+          flowers,
+          flowerById: new Map(),
+          wrapper: null,
+          ghost: null,
+          ghostLine,
+          guide: null,
+        };
+        runtimeRef.current = runtime;
+
+        const canvas = renderer.domElement;
+        const raycaster = new THREE.Raycaster();
+        const pointer = new THREE.Vector2();
+        const pick = (event: PointerEvent): Placement | null => {
+          const rect = canvas.getBoundingClientRect();
+          pointer.set(
+            ((event.clientX - rect.left) / rect.width) * 2 - 1,
+            -((event.clientY - rect.top) / rect.height) * 2 + 1,
+          );
+          raycaster.setFromCamera(pointer, camera);
+          return placementFromRay(THREE, styleRef.current, raycaster.ray);
+        };
+
+        const hideGhost = () => {
+          canvas.style.cursor = '';
+          if (runtime.ghost) {
+            runtime.ghost.visible = false;
+          }
+          ghostLine.visible = false;
+        };
+
+        const showGhost = (placement: Placement) => {
+          const ghost = runtime.ghost;
+          if (!ghost) {
+            return;
+          }
+          const blocked = overlapsExisting(placement, kindRef.current, stemsRef.current);
+          orientHead(THREE, ghost, placement, 0);
+          styleGhost(ghost, THREE, blocked);
+          ghost.visible = true;
+          canvas.style.cursor = blocked ? 'not-allowed' : 'pointer';
+
+          ghostLine.geometry.setFromPoints([new THREE.Vector3(0, 0, 0), ghost.position]);
+          (ghostLine.material as ThreeNamespace.LineBasicMaterial).color.setHex(
+            blocked ? BLOCKED_HEX : STEM_LINE_HEX,
+          );
+          ghostLine.visible = true;
+        };
+
+        let press: { x: number; y: number; id: number } | null = null;
+
+        const onPointerDown = (event: PointerEvent) => {
+          press = { x: event.clientX, y: event.clientY, id: event.pointerId };
+        };
+
+        const onPointerMove = (event: PointerEvent) => {
+          if (event.buttons !== 0) {
+            hideGhost();
+            return;
+          }
+          const placement = event.pointerType === 'mouse' ? pick(event) : null;
+          if (placement) {
+            showGhost(placement);
+          } else {
+            hideGhost();
+          }
+        };
+
+        const onPointerUp = (event: PointerEvent) => {
+          const start = press;
+          press = null;
+          if (!start || start.id !== event.pointerId || event.button !== 0) {
+            return;
+          }
+          if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > CLICK_SLOP_PX) {
+            return;
+          }
+          const placement = pick(event);
+          if (placement && !overlapsExisting(placement, kindRef.current, stemsRef.current)) {
+            onPlaceRef.current(placement);
+          }
+        };
+
+        canvas.addEventListener('pointerdown', onPointerDown);
+        canvas.addEventListener('pointermove', onPointerMove);
+        canvas.addEventListener('pointerup', onPointerUp);
+        canvas.addEventListener('pointerleave', hideGhost);
+        removePointerListeners = () => {
+          canvas.removeEventListener('pointerdown', onPointerDown);
+          canvas.removeEventListener('pointermove', onPointerMove);
+          canvas.removeEventListener('pointerup', onPointerUp);
+          canvas.removeEventListener('pointerleave', hideGhost);
+        };
+
+        resizeObserver = new ResizeObserver(([entry]) => {
+          if (!entry || !renderer) {
+            return;
+          }
+          const w = Math.max(Math.floor(entry.contentRect.width), 1);
+          const h = Math.max(Math.floor(entry.contentRect.height), 1);
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h);
+        });
+        resizeObserver.observe(container);
+
+        const loop = () => {
+          if (cancelled || !renderer || !controls) {
+            return;
+          }
+          frameId = window.requestAnimationFrame(loop);
+          if (document.hidden) {
+            return;
+          }
+          controls.update();
+          renderer.render(scene, camera);
+        };
+        loop();
+
+        setStatus('ready');
+      } catch {
+        if (!cancelled) {
+          setStatus('error');
+        }
+      }
+    }
+
+    void init(host);
+
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(frameId);
+      removePointerListeners();
+      resizeObserver?.disconnect();
+      controls?.dispose();
+      const runtime = runtimeRef.current;
+      if (runtime) {
+        disposeObject3D(runtime.scene, runtime.THREE);
+      }
+      envTarget?.dispose();
+      if (renderer) {
+        renderer.dispose();
+        renderer.domElement.remove();
+      }
+      runtimeRef.current = null;
+    };
+  }, []);
+
+  // Add and remove flower objects to match the stem list, then refit the wrap.
+  useEffect(() => {
+    const runtime = runtimeRef.current;
+    if (status !== 'ready' || !runtime) {
+      return;
+    }
+    const { THREE, flowers, flowerById, scene } = runtime;
+
+    const liveIds = new Set(stems.map((stem) => stem.id));
+    for (const [id, object] of flowerById) {
+      if (!liveIds.has(id)) {
+        flowers.remove(object);
+        disposeObject3D(object, THREE);
+        flowerById.delete(id);
+      }
+    }
+    for (const stem of stems) {
+      if (!flowerById.has(stem.id)) {
+        const object = createStemObject(THREE, stem);
+        flowers.add(object);
+        flowerById.set(stem.id, object);
+      }
+    }
+
+    if (runtime.wrapper) {
+      scene.remove(runtime.wrapper);
+      disposeObject3D(runtime.wrapper, THREE);
+    }
+    runtime.wrapper = createArrangementWrapper(THREE, style, stems);
+    scene.add(runtime.wrapper);
+  }, [stems, style, status]);
+
+  // Rebuild the translucent preview head when the chosen flower changes.
+  useEffect(() => {
+    const runtime = runtimeRef.current;
+    if (status !== 'ready' || !runtime) {
+      return;
+    }
+    const { THREE, scene } = runtime;
+    if (runtime.ghost) {
+      scene.remove(runtime.ghost);
+      disposeObject3D(runtime.ghost, THREE);
+    }
+    const ghost = createFlowerHead(THREE, kind, color, 0);
+    styleGhost(ghost, THREE, false);
+    ghost.visible = false;
+    runtime.ghost = ghost;
+    runtime.ghostLine.visible = false;
+    scene.add(ghost);
+  }, [kind, color, status]);
+
+  // Swap the placement-surface guide and reframe the camera when the style changes.
+  useEffect(() => {
+    const runtime = runtimeRef.current;
+    if (status !== 'ready' || !runtime) {
+      return;
+    }
+    const { THREE, scene, camera, controls } = runtime;
+    if (runtime.guide) {
+      scene.remove(runtime.guide);
+      disposeObject3D(runtime.guide, THREE);
+    }
+    runtime.guide = createPlacementGuide(THREE, style);
+    scene.add(runtime.guide);
+
+    camera.position.set(...CAMERA_VIEWS[style].position);
+    controls.target.set(...CAMERA_VIEWS[style].target);
+    controls.update();
+  }, [style, status]);
+
+  useEffect(() => {
+    if (runtimeRef.current?.guide) {
+      runtimeRef.current.guide.visible = showGuides;
+    }
+  }, [showGuides, style, status]);
+
+  return (
+    <div className="relative min-h-[clamp(24rem,62svh,40rem)] w-full overflow-hidden rounded-md border border-rule bg-sage-soft">
+      <div
+        ref={hostRef}
+        className="absolute inset-0 touch-none [&_canvas]:block [&_canvas]:h-full [&_canvas]:w-full"
+        aria-label="Bouquet arranging canvas. Click the outlined surface to place the selected flower; drag to rotate."
+      />
+
+      {status === 'loading' ? (
+        <div className="absolute inset-0 flex items-center justify-center p-6" role="status">
+          <p className="text-sm font-medium text-forest">Preparing the florist table...</p>
+        </div>
+      ) : null}
+
+      {status === 'error' ? (
+        <div className="absolute inset-0 flex items-center justify-center p-6" role="alert">
+          <p className="max-w-[40ch] text-center text-sm text-brown">
+            WebGL could not start on this device or browser. Try updating your browser or enabling
+            hardware acceleration.
+          </p>
+        </div>
+      ) : null}
+
+      {status === 'ready' && stems.length === 0 ? (
+        <p className="pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 rounded-sm bg-ivory px-3 py-1.5 text-sm text-forest shadow-subtle">
+          Click the outlined surface to place your first flower
+        </p>
+      ) : null}
+    </div>
+  );
+}
