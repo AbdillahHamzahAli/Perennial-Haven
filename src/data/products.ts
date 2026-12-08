@@ -137,17 +137,6 @@ export const PRODUCTS: Product[] = [
     heightCm: 50,
   },
   {
-    id: 'bouquet-bouquet',
-    slug: 'bouquet',
-    name: 'Bouquet',
-    category: 'bouquet',
-    description: 'Mint-wrapped bouquet with pink gerberas, purple roses, and cream fillers.',
-    priceLabel: 'Price on request',
-    images: [
-      { src: '/images/gallery/bouquet.webp', alt: 'Mint-wrapped bouquet with pink gerberas, purple roses, and cream fillers', fit: 'contain' },
-    ],
-  },
-  {
     id: 'bouquet-korean-style',
     slug: 'korean-style',
     name: 'Korean Style',
@@ -156,17 +145,6 @@ export const PRODUCTS: Product[] = [
     priceLabel: 'Price on request',
     images: [
       { src: '/images/gallery/korean-style.webp', alt: 'Korean style tall wrapped white and yellow chrysanthemum bouquet', fit: 'contain' },
-    ],
-  },
-  {
-    id: 'bouquet-large-custom-bouquet',
-    slug: 'large-custom-bouquet',
-    name: 'Large Custom Bouquet',
-    category: 'bouquet',
-    description: 'Large custom bouquet featuring peach roses and white daisies in cream wrapping.',
-    priceLabel: 'Price on request',
-    images: [
-      { src: '/images/gallery/large-custom-bouquet.webp', alt: 'Large custom bouquet featuring peach roses and white daisies in cream wrapping', fit: 'contain' },
     ],
   },
   {
