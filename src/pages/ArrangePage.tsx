@@ -9,6 +9,7 @@ import {
   initialArrangement,
   type ArrangementStyle,
   type FlowerKind,
+  type PlacedStem,
   type Placement,
 } from '../lib/bouquetArranger';
 import { button, container, pageHeader } from '../styles/ui';
@@ -23,16 +24,64 @@ const choiceButton = (selected: boolean) =>
       : 'border-control-border text-ink hover:border-forest hover:bg-sage hover:text-forest'
   }`;
 
+function colorName(stem: PlacedStem) {
+  if (!FLOWER_KINDS[stem.kind].colorable) {
+    return 'white';
+  }
+  return FLOWER_COLORS.find((swatch) => swatch.hex === stem.color)?.name.toLowerCase() ?? 'custom';
+}
+
+function isTextEntry(target: EventTarget | null) {
+  return (
+    target instanceof HTMLElement &&
+    (target.isContentEditable || target.matches('input, textarea, select'))
+  );
+}
+
 export function ArrangePage() {
-  const [{ style, stems }, dispatch] = useReducer(arrangementReducer, initialArrangement);
+  const [{ style, stems, selectedId }, dispatch] = useReducer(arrangementReducer, initialArrangement);
   const [kind, setKind] = useState<FlowerKind>('rose');
   const [color, setColor] = useState<string>(FLOWER_COLORS[0].hex);
   const [showGuides, setShowGuides] = useState(true);
   const [announcement, setAnnouncement] = useState('');
 
+  const selected = stems.find((stem) => stem.id === selectedId);
+
   useEffect(() => {
     document.title = 'Arrange a Bouquet | PerennialHaven';
   }, []);
+
+  const select = useCallback(
+    (id: number | null) => {
+      dispatch({ type: 'select', id });
+      const stem = stems.find((s) => s.id === id);
+      if (stem) {
+        setAnnouncement(`${FLOWER_KINDS[stem.kind].label} selected.`);
+      }
+    },
+    [stems],
+  );
+
+  const removeStem = (stem: PlacedStem) => {
+    dispatch({ type: 'remove', id: stem.id });
+    setAnnouncement(`${FLOWER_KINDS[stem.kind].label} removed.`);
+  };
+
+  useEffect(() => {
+    if (!selected) {
+      return;
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        dispatch({ type: 'select', id: null });
+      } else if ((event.key === 'Delete' || event.key === 'Backspace') && !isTextEntry(event.target)) {
+        event.preventDefault();
+        removeStem(selected);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selected]);
 
   const place = useCallback(
     (placement: Placement) => {
@@ -78,7 +127,9 @@ export function ArrangePage() {
                 kind={kind}
                 color={color}
                 showGuides={showGuides}
+                selectedId={selected?.id ?? null}
                 onPlace={place}
+                onSelect={select}
               />
             </div>
 
@@ -195,6 +246,27 @@ export function ArrangePage() {
                 Show placement guide
               </label>
 
+              {selected ? (
+                <div className="flex flex-col gap-[0.65rem] border-t border-rule pt-6">
+                  <h2 className={groupTitle}>Selected</h2>
+                  <p className="text-sm text-ink">
+                    {FLOWER_KINDS[selected.kind].label} in {colorName(selected)}
+                  </p>
+                  <div className="flex flex-wrap gap-[0.65rem]">
+                    <button type="button" className={button.ghost} onClick={() => removeStem(selected)}>
+                      Remove
+                    </button>
+                    <button
+                      type="button"
+                      className={button.ghost}
+                      onClick={() => dispatch({ type: 'select', id: null })}
+                    >
+                      Deselect
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+
               <div className="flex flex-col gap-[0.65rem] border-t border-rule pt-6">
                 <h2 className={groupTitle}>Your bouquet</h2>
                 {counts.length === 0 ? (
@@ -216,7 +288,8 @@ export function ArrangePage() {
               <div className="flex flex-col gap-[0.65rem]">
                 <h2 className={groupTitle}>How it works</h2>
                 <ul className="flex list-disc flex-col gap-[0.4rem] pl-[1.15rem] text-sm text-ink">
-                  <li>Click the outlined surface to place the selected flower</li>
+                  <li>Click the outlined surface to place the chosen flower</li>
+                  <li>Click a placed flower to select it</li>
                   <li>Higher on the surface means a longer stem</li>
                   <li>A red preview means it would crowd another bloom</li>
                   <li>Drag to rotate, scroll or pinch to zoom</li>

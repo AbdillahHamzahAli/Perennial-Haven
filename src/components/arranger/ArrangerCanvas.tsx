@@ -22,7 +22,9 @@ export interface ArrangerCanvasProps {
   kind: FlowerKind;
   color: string;
   showGuides: boolean;
+  selectedId: number | null;
   onPlace: (placement: Placement) => void;
+  onSelect: (id: number | null) => void;
 }
 
 interface Runtime {
@@ -40,10 +42,18 @@ interface Runtime {
 
 type Status = 'loading' | 'ready' | 'error';
 
+/** What a pointer is over: a placed flower, an open spot on the placement surface, or neither. */
+type PointerTarget =
+  | { type: 'flower'; id: number }
+  | { type: 'surface'; placement: Placement }
+  | { type: 'empty' };
+
 /** A press that moves less than this many pixels is a click, not an orbit drag. */
 const CLICK_SLOP_PX = 6;
 const BLOCKED_HEX = 0xb3263f;
 const STEM_LINE_HEX = 0x294f3f;
+const SELECTED_HEX = 0x294f3f;
+const SELECTED_INTENSITY = 0.45;
 
 /** Front bouquets are viewed head-on; dome bouquets read best from above. */
 const CAMERA_VIEWS: Record<ArrangementStyle, { position: [number, number, number]; target: [number, number, number] }> = {
@@ -65,7 +75,25 @@ function styleGhost(ghost: ThreeNamespace.Object3D, THREE: typeof ThreeNamespace
   });
 }
 
-export function ArrangerCanvas({ style, stems, kind, color, showGuides, onPlace }: ArrangerCanvasProps) {
+function setHighlight(object: ThreeNamespace.Object3D, THREE: typeof ThreeNamespace, selected: boolean) {
+  object.traverse((node) => {
+    if (node instanceof THREE.Mesh && node.material instanceof THREE.MeshStandardMaterial) {
+      node.material.emissive.setHex(selected ? SELECTED_HEX : 0x000000);
+      node.material.emissiveIntensity = selected ? SELECTED_INTENSITY : 0;
+    }
+  });
+}
+
+export function ArrangerCanvas({
+  style,
+  stems,
+  kind,
+  color,
+  showGuides,
+  selectedId,
+  onPlace,
+  onSelect,
+}: ArrangerCanvasProps) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const runtimeRef = useRef<Runtime | null>(null);
   const [status, setStatus] = useState<Status>('loading');
@@ -76,9 +104,11 @@ export function ArrangerCanvas({ style, stems, kind, color, showGuides, onPlace 
   const stemsRef = useRef(stems);
   const kindRef = useRef(kind);
   const onPlaceRef = useRef(onPlace);
+  const onSelectRef = useRef(onSelect);
   stemsRef.current = stems;
   kindRef.current = kind;
   onPlaceRef.current = onPlace;
+  onSelectRef.current = onSelect;
 
   useEffect(() => {
     const host = hostRef.current;
@@ -174,14 +204,21 @@ export function ArrangerCanvas({ style, stems, kind, color, showGuides, onPlace 
         const canvas = renderer.domElement;
         const raycaster = new THREE.Raycaster();
         const pointer = new THREE.Vector2();
-        const pick = (event: PointerEvent): Placement | null => {
+        const pick = (event: PointerEvent): PointerTarget => {
           const rect = canvas.getBoundingClientRect();
           pointer.set(
             ((event.clientX - rect.left) / rect.width) * 2 - 1,
             -((event.clientY - rect.top) / rect.height) * 2 + 1,
           );
           raycaster.setFromCamera(pointer, camera);
-          return placementFromRay(THREE, styleRef.current, raycaster.ray);
+          const [hit] = raycaster.intersectObjects(flowers.children, true);
+          for (let node: ThreeNamespace.Object3D | null = hit?.object ?? null; node; node = node.parent) {
+            if (typeof node.userData.stemId === 'number') {
+              return { type: 'flower', id: node.userData.stemId };
+            }
+          }
+          const placement = placementFromRay(THREE, styleRef.current, raycaster.ray);
+          return placement ? { type: 'surface', placement } : { type: 'empty' };
         };
 
         const hideGhost = () => {
@@ -221,11 +258,14 @@ export function ArrangerCanvas({ style, stems, kind, color, showGuides, onPlace 
             hideGhost();
             return;
           }
-          const placement = event.pointerType === 'mouse' ? pick(event) : null;
-          if (placement) {
-            showGhost(placement);
+          const target: PointerTarget = event.pointerType === 'mouse' ? pick(event) : { type: 'empty' };
+          if (target.type === 'surface') {
+            showGhost(target.placement);
           } else {
             hideGhost();
+            if (target.type === 'flower') {
+              canvas.style.cursor = 'pointer';
+            }
           }
         };
 
@@ -238,9 +278,13 @@ export function ArrangerCanvas({ style, stems, kind, color, showGuides, onPlace 
           if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > CLICK_SLOP_PX) {
             return;
           }
-          const placement = pick(event);
-          if (placement && !overlapsExisting(placement, kindRef.current, stemsRef.current)) {
-            onPlaceRef.current(placement);
+          const target = pick(event);
+          if (target.type === 'flower') {
+            onSelectRef.current(target.id);
+          } else if (target.type === 'empty') {
+            onSelectRef.current(null);
+          } else if (!overlapsExisting(target.placement, kindRef.current, stemsRef.current)) {
+            onPlaceRef.current(target.placement);
           }
         };
 
@@ -341,6 +385,17 @@ export function ArrangerCanvas({ style, stems, kind, color, showGuides, onPlace 
     scene.add(runtime.wrapper);
   }, [stems, style, status]);
 
+  // Tint the selected flower. Every flower builds its own materials, so this touches no other flower.
+  useEffect(() => {
+    const runtime = runtimeRef.current;
+    if (status !== 'ready' || !runtime) {
+      return;
+    }
+    for (const [id, object] of runtime.flowerById) {
+      setHighlight(object, runtime.THREE, id === selectedId);
+    }
+  }, [selectedId, stems, status]);
+
   // Rebuild the translucent preview head when the chosen flower changes.
   useEffect(() => {
     const runtime = runtimeRef.current;
@@ -390,7 +445,7 @@ export function ArrangerCanvas({ style, stems, kind, color, showGuides, onPlace 
       <div
         ref={hostRef}
         className="absolute inset-0 touch-none [&_canvas]:block [&_canvas]:h-full [&_canvas]:w-full"
-        aria-label="Bouquet arranging canvas. Click the outlined surface to place the selected flower; drag to rotate."
+        aria-label="Bouquet arranging canvas. Click the outlined surface to place the chosen flower, or click a placed flower to select it; drag to rotate."
       />
 
       {status === 'loading' ? (
