@@ -1,6 +1,7 @@
 import { Suspense, lazy } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { Layout } from './components/layout/Layout';
+import { IntroSplash } from './components/common/IntroSplash';
 import { HomePage } from './pages/HomePage';
 import { CollectionsPage } from './pages/CollectionsPage';
 import { ProductDetailPage } from './pages/ProductDetailPage';
@@ -30,6 +31,7 @@ function ViewerRouteFallback() {
 export function App() {
   return (
     <BrowserRouter>
+      <IntroSplash />
       <Routes>
         <Route element={<Layout />}>
           <Route index element={<HomePage />} />
