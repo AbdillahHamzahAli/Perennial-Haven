@@ -56,7 +56,7 @@ type PointerTarget =
 /** A press that moves less than this many pixels is a click, not an orbit drag. */
 const CLICK_SLOP_PX = 6;
 const WHEEL_STEP_PX = 100;
-const WHEEL_LINE_PX = 33;
+const WHEEL_LINE_PX = 40;
 const BLOCKED_HEX = 0xb3263f;
 const STEM_LINE_HEX = 0x294f3f;
 const SELECTED_HEX = 0x294f3f;
