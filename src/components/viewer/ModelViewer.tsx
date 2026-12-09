@@ -355,11 +355,16 @@ export function ModelViewer({
         };
 
         if (modelSrc) {
-          const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js');
+          const [{ GLTFLoader }, { MeshoptDecoder }] = await Promise.all([
+            import('three/examples/jsm/loaders/GLTFLoader.js'),
+            // Models are compressed by `npm run optimize:models` (EXT_meshopt_compression).
+            import('three/examples/jsm/libs/meshopt_decoder.module.js'),
+          ]);
           if (cancelled || !scene || !controls) {
             return;
           }
           const loader = new GLTFLoader();
+          loader.setMeshoptDecoder(MeshoptDecoder);
           loader.load(
             modelSrc,
             (gltf) => {
