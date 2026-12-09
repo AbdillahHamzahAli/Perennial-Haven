@@ -1,13 +1,14 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useReducer, useState } from 'react';
 import { ArrangerCanvas } from '../components/arranger/ArrangerCanvas';
 import {
   ARRANGEMENT_STYLES,
   FLOWER_COLORS,
   FLOWER_KINDS,
+  arrangementReducer,
   findFreeSpot,
+  initialArrangement,
   type ArrangementStyle,
   type FlowerKind,
-  type PlacedStem,
   type Placement,
 } from '../lib/bouquetArranger';
 import { button, container, pageHeader } from '../styles/ui';
@@ -23,13 +24,11 @@ const choiceButton = (selected: boolean) =>
   }`;
 
 export function ArrangePage() {
-  const [style, setStyle] = useState<ArrangementStyle>('front');
-  const [stems, setStems] = useState<PlacedStem[]>([]);
+  const [{ style, stems }, dispatch] = useReducer(arrangementReducer, initialArrangement);
   const [kind, setKind] = useState<FlowerKind>('rose');
   const [color, setColor] = useState<string>(FLOWER_COLORS[0].hex);
   const [showGuides, setShowGuides] = useState(true);
   const [announcement, setAnnouncement] = useState('');
-  const nextId = useRef(1);
 
   useEffect(() => {
     document.title = 'Arrange a Bouquet | PerennialHaven';
@@ -37,14 +36,7 @@ export function ArrangePage() {
 
   const place = useCallback(
     (placement: Placement) => {
-      const stem: PlacedStem = {
-        id: nextId.current++,
-        kind,
-        color,
-        ...placement,
-        seed: Math.random(),
-      };
-      setStems((prev) => [...prev, stem]);
+      dispatch({ type: 'place', kind, color, placement, seed: Math.random() });
       setAnnouncement(`${FLOWER_KINDS[kind].label} added.`);
     },
     [kind, color],
@@ -101,8 +93,7 @@ export function ArrangePage() {
                       className={choiceButton(style === s)}
                       aria-pressed={style === s}
                       onClick={() => {
-                        setStyle(s);
-                        setStems([]);
+                        dispatch({ type: 'setStyle', style: s });
                         setAnnouncement(`${ARRANGEMENT_STYLES[s].label} style. Bouquet cleared.`);
                       }}
                     >
@@ -175,18 +166,18 @@ export function ArrangePage() {
                   className={button.ghost}
                   disabled={stems.length === 0}
                   onClick={() => {
-                    setStems((prev) => prev.slice(0, -1));
+                    dispatch({ type: 'removeLast' });
                     setAnnouncement('Last flower removed.');
                   }}
                 >
-                  Undo
+                  Remove last
                 </button>
                 <button
                   type="button"
                   className={button.ghost}
                   disabled={stems.length === 0}
                   onClick={() => {
-                    setStems([]);
+                    dispatch({ type: 'clear' });
                     setAnnouncement('Bouquet cleared.');
                   }}
                 >

@@ -36,6 +36,74 @@ export interface PlacedStem extends Placement {
   color: string;
   /** Fixed per stem so the petal pattern and roll stay the same on every rebuild. */
   seed: number;
+  /** How far the head sits in front of (or behind) its surface point, along facing. */
+  depth: number;
+}
+
+export const DEPTH_RANGE = { min: -0.2, max: 0.25 } as const;
+export const DEPTH_STEP = 0.03;
+
+/** Where the flower head actually is: its surface point moved along facing by depth. */
+export function headOf({ head, facing, depth }: PlacedStem): Vec3 {
+  return [head[0] + facing[0] * depth, head[1] + facing[1] * depth, head[2] + facing[2] * depth];
+}
+
+export interface ArrangementState {
+  style: ArrangementStyle;
+  stems: PlacedStem[];
+  selectedId: number | null;
+  nextId: number;
+}
+
+export type ArrangementAction =
+  | { type: 'place'; kind: FlowerKind; color: string; placement: Placement; seed: number }
+  | { type: 'remove'; id: number }
+  | { type: 'removeLast' }
+  | { type: 'clear' }
+  | { type: 'nudgeDepth'; id: number; direction: 1 | -1 }
+  | { type: 'select'; id: number | null }
+  | { type: 'setStyle'; style: ArrangementStyle };
+
+export const initialArrangement: ArrangementState = {
+  style: 'front',
+  stems: [],
+  selectedId: null,
+  nextId: 1,
+};
+
+/**
+ * Ids are never reused, so a selectedId whose stem was removed matches nothing.
+ * Read the selected stem with stems.find instead of trusting selectedId alone.
+ */
+export function arrangementReducer(state: ArrangementState, action: ArrangementAction): ArrangementState {
+  switch (action.type) {
+    case 'place': {
+      const { kind, color, placement, seed } = action;
+      const stem: PlacedStem = { id: state.nextId, kind, color, ...placement, seed, depth: 0 };
+      return { ...state, stems: [...state.stems, stem], selectedId: null, nextId: state.nextId + 1 };
+    }
+    case 'remove':
+      return { ...state, stems: state.stems.filter((stem) => stem.id !== action.id) };
+    case 'removeLast':
+      return { ...state, stems: state.stems.slice(0, -1) };
+    case 'clear':
+      return { ...state, stems: [] };
+    case 'nudgeDepth':
+      return {
+        ...state,
+        stems: state.stems.map((stem) => {
+          if (stem.id !== action.id) {
+            return stem;
+          }
+          const depth = clamp(stem.depth + action.direction * DEPTH_STEP, DEPTH_RANGE.min, DEPTH_RANGE.max);
+          return depth === stem.depth ? stem : { ...stem, depth };
+        }),
+      };
+    case 'select':
+      return { ...state, selectedId: action.id };
+    case 'setStyle':
+      return { ...state, style: action.style, stems: [] };
+  }
 }
 
 export const ARRANGEMENT_STYLES: Record<ArrangementStyle, { label: string }> = {
@@ -155,7 +223,7 @@ export function placementFromRay(
 export function overlapsExisting(placement: Placement, kind: FlowerKind, stems: PlacedStem[]) {
   const ra = FLOWER_KINDS[kind].headRadius;
   return stems.some(
-    (stem) => distance(placement.head, stem.head) < (ra + FLOWER_KINDS[stem.kind].headRadius) * 0.85,
+    (stem) => distance(placement.head, headOf(stem)) < (ra + FLOWER_KINDS[stem.kind].headRadius) * 0.85,
   );
 }
 
@@ -250,7 +318,8 @@ export function createStemObject(THREE: ThreeLib, stem: PlacedStem) {
   const group = new THREE.Group();
   group.userData.stemId = stem.id;
 
-  const curve = new THREE.CatmullRomCurve3(stemCurvePoints(THREE, stem));
+  const placement: Placement = { head: headOf(stem), facing: stem.facing };
+  const curve = new THREE.CatmullRomCurve3(stemCurvePoints(THREE, placement));
   group.add(
     new THREE.Mesh(
       new THREE.TubeGeometry(curve, 20, 0.014, 6, false),
@@ -259,7 +328,7 @@ export function createStemObject(THREE: ThreeLib, stem: PlacedStem) {
   );
 
   const head = createFlowerHead(THREE, stem.kind, stem.color, stem.seed);
-  orientHead(THREE, head, stem, stem.seed);
+  orientHead(THREE, head, placement, stem.seed);
   group.add(head);
   return group;
 }
@@ -269,7 +338,7 @@ export function createArrangementWrapper(THREE: ThreeLib, style: ArrangementStyl
   if (style === 'front') {
     let spread = 0.3;
     let top = 0.8;
-    for (const { head } of stems) {
+    for (const head of stems.map(headOf)) {
       spread = Math.max(spread, Math.abs(head[0]));
       top = Math.max(top, head[1]);
     }
@@ -284,7 +353,7 @@ export function createArrangementWrapper(THREE: ThreeLib, style: ArrangementStyl
 
   let spread = 0;
   let lowestHead = DOME.radius;
-  for (const { head } of stems) {
+  for (const head of stems.map(headOf)) {
     spread = Math.max(spread, Math.hypot(head[0], head[2]));
     lowestHead = Math.min(lowestHead, head[1]);
   }
