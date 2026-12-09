@@ -55,6 +55,8 @@ type PointerTarget =
 
 /** A press that moves less than this many pixels is a click, not an orbit drag. */
 const CLICK_SLOP_PX = 6;
+const WHEEL_STEP_PX = 100;
+const WHEEL_LINE_PX = 33;
 const BLOCKED_HEX = 0xb3263f;
 const STEM_LINE_HEX = 0x294f3f;
 const SELECTED_HEX = 0x294f3f;
@@ -312,12 +314,30 @@ export function ArrangerCanvas({
         };
 
         // While a flower is selected, zoom is off and the wheel moves that flower instead.
+        // Trackpads send many small deltas, so it moves one step per WHEEL_STEP_PX of scroll.
+        let wheelPx = 0;
+        let wheelId = selectedIdRef.current;
         const onWheel = (event: WheelEvent) => {
-          if (selectedIdRef.current === null || event.deltaY === 0) {
+          const id = selectedIdRef.current;
+          if (id === null) {
             return;
           }
           event.preventDefault();
-          onNudgeDepthRef.current(event.deltaY < 0 ? 1 : -1);
+          const unit = event.deltaMode === 1 ? WHEEL_LINE_PX : event.deltaMode === 2 ? canvas.clientHeight : 1;
+          const px = event.deltaY * unit;
+          if (px === 0) {
+            return;
+          }
+          if (id !== wheelId || Math.sign(px) !== Math.sign(wheelPx)) {
+            wheelId = id;
+            wheelPx = 0;
+          }
+          wheelPx += px;
+          const steps = Math.trunc(wheelPx / WHEEL_STEP_PX);
+          wheelPx -= steps * WHEEL_STEP_PX;
+          for (let i = 0; i < Math.abs(steps); i++) {
+            onNudgeDepthRef.current(steps < 0 ? 1 : -1);
+          }
         };
 
         canvas.addEventListener('pointerdown', onPointerDown);
