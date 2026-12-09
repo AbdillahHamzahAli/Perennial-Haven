@@ -2,6 +2,7 @@ import { useCallback, useEffect, useReducer, useState } from 'react';
 import { ArrangerCanvas } from '../components/arranger/ArrangerCanvas';
 import {
   ARRANGEMENT_STYLES,
+  DEPTH_RANGE,
   FLOWER_COLORS,
   FLOWER_KINDS,
   arrangementReducer,
@@ -60,6 +61,16 @@ export function ArrangePage() {
       }
     },
     [stems],
+  );
+
+  const nudgeDepth = useCallback(
+    (direction: 1 | -1) => {
+      if (selectedId !== null) {
+        dispatch({ type: 'nudgeDepth', id: selectedId, direction });
+        setAnnouncement(direction === 1 ? 'Brought forward.' : 'Pushed back.');
+      }
+    },
+    [selectedId],
   );
 
   const removeStem = (stem: PlacedStem) => {
@@ -130,6 +141,7 @@ export function ArrangePage() {
                 selectedId={selected?.id ?? null}
                 onPlace={place}
                 onSelect={select}
+                onNudgeDepth={nudgeDepth}
               />
             </div>
 
@@ -253,6 +265,22 @@ export function ArrangePage() {
                     {FLOWER_KINDS[selected.kind].label} in {colorName(selected)}
                   </p>
                   <div className="flex flex-wrap gap-[0.65rem]">
+                    <button
+                      type="button"
+                      className={button.ghost}
+                      disabled={selected.depth >= DEPTH_RANGE.max}
+                      onClick={() => nudgeDepth(1)}
+                    >
+                      Bring forward
+                    </button>
+                    <button
+                      type="button"
+                      className={button.ghost}
+                      disabled={selected.depth <= DEPTH_RANGE.min}
+                      onClick={() => nudgeDepth(-1)}
+                    >
+                      Push back
+                    </button>
                     <button type="button" className={button.ghost} onClick={() => removeStem(selected)}>
                       Remove
                     </button>
@@ -264,6 +292,7 @@ export function ArrangePage() {
                       Deselect
                     </button>
                   </div>
+                  <p className="text-sm text-brown">Scroll over the canvas to move it forward or back.</p>
                 </div>
               ) : null}
 

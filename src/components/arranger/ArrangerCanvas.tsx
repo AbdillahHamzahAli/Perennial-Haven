@@ -25,6 +25,8 @@ export interface ArrangerCanvasProps {
   selectedId: number | null;
   onPlace: (placement: Placement) => void;
   onSelect: (id: number | null) => void;
+  /** Wheel over the canvas while a flower is selected: 1 brings it forward, -1 pushes it back. */
+  onNudgeDepth: (direction: 1 | -1) => void;
 }
 
 interface Runtime {
@@ -33,7 +35,8 @@ interface Runtime {
   camera: ThreeNamespace.PerspectiveCamera;
   controls: OrbitControlsType;
   flowers: ThreeNamespace.Group;
-  flowerById: Map<number, ThreeNamespace.Object3D>;
+  /** The stem each object was built from, so a changed stem gets rebuilt. */
+  flowerById: Map<number, { stem: PlacedStem; object: ThreeNamespace.Object3D }>;
   wrapper: ThreeNamespace.Object3D | null;
   ghost: ThreeNamespace.Object3D | null;
   ghostLine: ThreeNamespace.Line;
@@ -93,6 +96,7 @@ export function ArrangerCanvas({
   selectedId,
   onPlace,
   onSelect,
+  onNudgeDepth,
 }: ArrangerCanvasProps) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const runtimeRef = useRef<Runtime | null>(null);
@@ -105,10 +109,14 @@ export function ArrangerCanvas({
   const kindRef = useRef(kind);
   const onPlaceRef = useRef(onPlace);
   const onSelectRef = useRef(onSelect);
+  const onNudgeDepthRef = useRef(onNudgeDepth);
+  const selectedIdRef = useRef(selectedId);
   stemsRef.current = stems;
   kindRef.current = kind;
   onPlaceRef.current = onPlace;
   onSelectRef.current = onSelect;
+  onNudgeDepthRef.current = onNudgeDepth;
+  selectedIdRef.current = selectedId;
 
   useEffect(() => {
     const host = hostRef.current;
@@ -288,15 +296,26 @@ export function ArrangerCanvas({
           }
         };
 
+        // While a flower is selected, zoom is off and the wheel moves that flower instead.
+        const onWheel = (event: WheelEvent) => {
+          if (selectedIdRef.current === null || event.deltaY === 0) {
+            return;
+          }
+          event.preventDefault();
+          onNudgeDepthRef.current(event.deltaY < 0 ? 1 : -1);
+        };
+
         canvas.addEventListener('pointerdown', onPointerDown);
         canvas.addEventListener('pointermove', onPointerMove);
         canvas.addEventListener('pointerup', onPointerUp);
         canvas.addEventListener('pointerleave', hideGhost);
+        canvas.addEventListener('wheel', onWheel, { passive: false });
         removePointerListeners = () => {
           canvas.removeEventListener('pointerdown', onPointerDown);
           canvas.removeEventListener('pointermove', onPointerMove);
           canvas.removeEventListener('pointerup', onPointerUp);
           canvas.removeEventListener('pointerleave', hideGhost);
+          canvas.removeEventListener('wheel', onWheel);
         };
 
         resizeObserver = new ResizeObserver(([entry]) => {
@@ -353,7 +372,7 @@ export function ArrangerCanvas({
     };
   }, []);
 
-  // Add and remove flower objects to match the stem list, then refit the wrap.
+  // Add, rebuild and remove flower objects to match the stem list, then refit the wrap.
   useEffect(() => {
     const runtime = runtimeRef.current;
     if (status !== 'ready' || !runtime) {
@@ -361,11 +380,11 @@ export function ArrangerCanvas({
     }
     const { THREE, flowers, flowerById, scene } = runtime;
 
-    const liveIds = new Set(stems.map((stem) => stem.id));
-    for (const [id, object] of flowerById) {
-      if (!liveIds.has(id)) {
-        flowers.remove(object);
-        disposeObject3D(object, THREE);
+    const liveStems = new Set(stems);
+    for (const [id, cached] of flowerById) {
+      if (!liveStems.has(cached.stem)) {
+        flowers.remove(cached.object);
+        disposeObject3D(cached.object, THREE);
         flowerById.delete(id);
       }
     }
@@ -373,7 +392,7 @@ export function ArrangerCanvas({
       if (!flowerById.has(stem.id)) {
         const object = createStemObject(THREE, stem);
         flowers.add(object);
-        flowerById.set(stem.id, object);
+        flowerById.set(stem.id, { stem, object });
       }
     }
 
@@ -391,10 +410,16 @@ export function ArrangerCanvas({
     if (status !== 'ready' || !runtime) {
       return;
     }
-    for (const [id, object] of runtime.flowerById) {
+    for (const [id, { object }] of runtime.flowerById) {
       setHighlight(object, runtime.THREE, id === selectedId);
     }
   }, [selectedId, stems, status]);
+
+  useEffect(() => {
+    if (status === 'ready' && runtimeRef.current) {
+      runtimeRef.current.controls.enableZoom = selectedId === null;
+    }
+  }, [selectedId, status]);
 
   // Rebuild the translucent preview head when the chosen flower changes.
   useEffect(() => {
