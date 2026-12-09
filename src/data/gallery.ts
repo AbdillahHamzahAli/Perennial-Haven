@@ -16,13 +16,6 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     imageFit: 'contain',
   },
   {
-    id: 'gallery-bouquet',
-    label: 'Bouquet',
-    imageSrc: '/images/gallery/bouquet.webp',
-    imageAlt: 'Mint-wrapped bouquet with pink gerberas, purple roses, and cream fillers',
-    imageFit: 'contain',
-  },
-  {
     id: 'gallery-korean-style',
     label: 'Korean Style',
     imageSrc: '/images/gallery/korean-style.webp',
@@ -41,13 +34,6 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     label: 'Small Bouquet',
     imageSrc: '/images/gallery/small-bouquet.webp',
     imageAlt: 'Small peach and white flower bouquet in textured cream wrap',
-    imageFit: 'contain',
-  },
-  {
-    id: 'gallery-large-custom-bouquet',
-    label: 'Large Custom Bouquet',
-    imageSrc: '/images/gallery/large-custom-bouquet.webp',
-    imageAlt: 'Large custom bouquet featuring peach roses and white daisies in cream wrapping',
     imageFit: 'contain',
   },
   {

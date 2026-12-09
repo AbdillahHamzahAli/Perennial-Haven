@@ -12,7 +12,15 @@ export interface Product {
   images: [ProductImage, ...ProductImage[]];
   /** GLB model path. When set, the detail page opens on a 3D view; otherwise it shows the photos. */
   modelSrc?: string;
+  /**
+   * Real height of the 3D arrangement (stem end to top), in cm. Used to show it at
+   * true scale in a person's hands on the 3D page. Defaults to DEFAULT_BOUQUET_HEIGHT_CM when missing.
+   */
+  heightCm?: number;
 }
+
+/** Bouquet height used for the size preview when a product has no `heightCm`. */
+export const DEFAULT_BOUQUET_HEIGHT_CM = 40;
 
 export interface ProductImage {
   src: string;
@@ -90,19 +98,8 @@ export const PRODUCTS: Product[] = [
     images: [
       { src: '/images/products/whisper.webp', alt: 'Whisper small fresh flower bouquet in deep burgundy wrapping', fit: 'contain' },
     ],
-  },
-  {
-    id: 'bouquet-small-bouquet',
-    slug: 'small-bouquet',
-    name: 'Small Bouquet',
-    category: 'bouquet',
-    description: 'Small size fresh flower bouquet. Mix flower (local & premium flower), shade by request.',
-    size: '±35 × 35 cm',
-    priceLabel: 'Rp150.000',
-    images: [
-      { src: '/images/gallery/small-bouquet.webp', alt: 'Small peach and white flower bouquet in textured cream wrap', fit: 'contain' },
-    ],
-    modelSrc: '/models/small-bouquet.glb',
+    modelSrc: '/models/whisper.glb',
+    heightCm: 35,
   },
   {
     id: 'bouquet-bloom',
@@ -141,18 +138,7 @@ export const PRODUCTS: Product[] = [
       { src: '/images/products/custom-size.webp', alt: 'Custom Size extra large fresh flower bouquet in cream wrapping', fit: 'contain' },
     ],
     modelSrc: '/models/custom-size.glb',
-  },
-  {
-    id: 'bouquet-bouquet',
-    slug: 'bouquet',
-    name: 'Bouquet',
-    category: 'bouquet',
-    description: 'Mint-wrapped bouquet with pink gerberas, purple roses, and cream fillers.',
-    priceLabel: 'Price on request',
-    images: [
-      { src: '/images/gallery/bouquet.webp', alt: 'Mint-wrapped bouquet with pink gerberas, purple roses, and cream fillers', fit: 'contain' },
-    ],
-    modelSrc: '/models/bouquet.glb',
+    heightCm: 50,
   },
   {
     id: 'bouquet-korean-style',
@@ -163,17 +149,6 @@ export const PRODUCTS: Product[] = [
     priceLabel: 'Price on request',
     images: [
       { src: '/images/gallery/korean-style.webp', alt: 'Korean style tall wrapped white and yellow chrysanthemum bouquet', fit: 'contain' },
-    ],
-  },
-  {
-    id: 'bouquet-large-custom-bouquet',
-    slug: 'large-custom-bouquet',
-    name: 'Large Custom Bouquet',
-    category: 'bouquet',
-    description: 'Large custom bouquet featuring peach roses and white daisies in cream wrapping.',
-    priceLabel: 'Price on request',
-    images: [
-      { src: '/images/gallery/large-custom-bouquet.webp', alt: 'Large custom bouquet featuring peach roses and white daisies in cream wrapping', fit: 'contain' },
     ],
   },
   {
@@ -198,6 +173,7 @@ export const PRODUCTS: Product[] = [
       { src: '/images/products/petite.webp', alt: 'Petite arrangement with peach rose and fillers in white wrapping', fit: 'contain' },
     ],
     modelSrc: '/models/petite.glb',
+    heightCm: 30,
   },
   {
     id: 'single-single',

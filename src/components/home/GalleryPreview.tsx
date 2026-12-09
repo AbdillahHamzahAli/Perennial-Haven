@@ -4,7 +4,7 @@ import { MediaPlaceholder } from '../common/MediaPlaceholder';
 import { container, textLink } from '../../styles/ui';
 
 const PREVIEW_IDS = [
-  'gallery-bouquet',
+  'gallery-hampers-flower-basket',
   'gallery-korean-style',
   'gallery-bridal-bouquet',
   'gallery-flower-basket',

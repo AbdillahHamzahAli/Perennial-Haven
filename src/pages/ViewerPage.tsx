@@ -1,8 +1,14 @@
-import { useEffect } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { CATEGORY_LABELS, getProductsWithModels } from '../data/products';
+import { CATEGORY_LABELS, DEFAULT_BOUQUET_HEIGHT_CM, getProductsWithModels } from '../data/products';
 import { ModelViewer } from '../components/viewer/ModelViewer';
 import { button, container, pageHeader, textLink } from '../styles/ui';
+import {
+  MANNEQUIN_CREDIT,
+  PERSON_HEIGHT_DEFAULT_CM,
+  PERSON_HEIGHT_MAX_CM,
+  PERSON_HEIGHT_MIN_CM,
+} from '../lib/mannequin';
 
 const helpTitle = 'font-body text-sm font-medium text-forest';
 
@@ -12,6 +18,11 @@ export function ViewerPage() {
   const modeled = getProductsWithModels();
   const selectedProduct = slug ? modeled.find((item) => item.slug === slug) : modeled[0];
   const isInvalidSlug = Boolean(slug) && !selectedProduct;
+  const bouquetHeightCm = selectedProduct?.heightCm ?? DEFAULT_BOUQUET_HEIGHT_CM;
+
+  const [showHolder, setShowHolder] = useState(false);
+  const [personHeightCm, setPersonHeightCm] = useState(PERSON_HEIGHT_DEFAULT_CM);
+  const heightSliderId = useId();
 
   useEffect(() => {
     document.title = selectedProduct
@@ -56,7 +67,33 @@ export function ViewerPage() {
                   modelSrc={selectedProduct?.modelSrc}
                   proceduralSlug={selectedProduct?.slug}
                   productName={selectedProduct?.name}
+                  showHolder={showHolder}
+                  bouquetHeightCm={bouquetHeightCm}
+                  personHeightCm={personHeightCm}
                 />
+                {showHolder ? (
+                  <p className="mt-2 text-xs text-brown">
+                    Person model:{' '}
+                    <a
+                      href={MANNEQUIN_CREDIT.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="underline underline-offset-2 hover:text-forest"
+                    >
+                      &ldquo;{MANNEQUIN_CREDIT.title}&rdquo;
+                    </a>{' '}
+                    by {MANNEQUIN_CREDIT.author}, licensed under{' '}
+                    <a
+                      href={MANNEQUIN_CREDIT.licenseUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="underline underline-offset-2 hover:text-forest"
+                    >
+                      {MANNEQUIN_CREDIT.license}
+                    </a>
+                    .
+                  </p>
+                ) : null}
               </div>
 
               <aside className="flex min-w-0 flex-col gap-7" aria-label="Arrangement information">
@@ -88,6 +125,50 @@ export function ViewerPage() {
                     </div>
                   </div>
                 ) : null}
+
+                <div className="flex flex-col gap-[0.65rem] border-b border-rule pb-6">
+                  <h3 className={helpTitle}>Size Preview</h3>
+                  <p className="text-sm text-brown">
+                    See the arrangement ({bouquetHeightCm} cm tall) held by a person, and change
+                    their height to compare.
+                  </p>
+                  <button
+                    type="button"
+                    aria-pressed={showHolder}
+                    onClick={() => setShowHolder((value) => !value)}
+                    className={`${showHolder ? button.primary : button.ghost} self-start`}
+                  >
+                    {showHolder ? 'Hide Person' : 'Show in Hands'}
+                  </button>
+
+                  {showHolder ? (
+                    <div className="flex flex-col gap-2 pt-1">
+                      <label
+                        htmlFor={heightSliderId}
+                        className="flex items-baseline justify-between text-sm text-ink"
+                      >
+                        <span>Person height</span>
+                        <span className="font-medium text-forest tabular-nums">
+                          {personHeightCm} cm
+                        </span>
+                      </label>
+                      <input
+                        id={heightSliderId}
+                        type="range"
+                        min={PERSON_HEIGHT_MIN_CM}
+                        max={PERSON_HEIGHT_MAX_CM}
+                        step={1}
+                        value={personHeightCm}
+                        onChange={(event) => setPersonHeightCm(Number(event.target.value))}
+                        className="min-h-11 w-full cursor-pointer accent-forest"
+                      />
+                      <div className="flex justify-between text-xs text-brown tabular-nums">
+                        <span>{PERSON_HEIGHT_MIN_CM} cm</span>
+                        <span>{PERSON_HEIGHT_MAX_CM} cm</span>
+                      </div>
+                    </div>
+                  ) : null}
+                </div>
 
                 <div>
                   <h3 className={helpTitle}>Browse All 3D Arrangements</h3>
