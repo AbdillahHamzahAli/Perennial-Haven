@@ -2,10 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import type * as ThreeNamespace from 'three';
 import type { OrbitControls as OrbitControlsType } from 'three/examples/jsm/controls/OrbitControls.js';
 import {
+  FLOWER_KINDS,
   createArrangementWrapper,
   createFlowerHead,
   createPlacementGuide,
   createStemObject,
+  headOf,
   orientHead,
   overlapsExisting,
   placementFromRay,
@@ -56,7 +58,7 @@ const CLICK_SLOP_PX = 6;
 const BLOCKED_HEX = 0xb3263f;
 const STEM_LINE_HEX = 0x294f3f;
 const SELECTED_HEX = 0x294f3f;
-const SELECTED_INTENSITY = 0.45;
+const SELECTED_INTENSITY = 2.5;
 
 /** Front bouquets are viewed head-on; dome bouquets read best from above. */
 const CAMERA_VIEWS: Record<ArrangementStyle, { position: [number, number, number]; target: [number, number, number] }> = {
@@ -224,6 +226,19 @@ export function ArrangerCanvas({
             if (typeof node.userData.stemId === 'number') {
               return { type: 'flower', id: node.userData.stemId };
             }
+          }
+          // A rose leaves a small gap between petals at its center, so a ray through a head's core counts too.
+          let nearest: { id: number; distance: number } | null = null;
+          for (const stem of stemsRef.current) {
+            const head = new THREE.Vector3(...headOf(stem));
+            const core = FLOWER_KINDS[stem.kind].headRadius * 0.5;
+            const distance = head.distanceTo(raycaster.ray.origin);
+            if (raycaster.ray.distanceSqToPoint(head) < core * core && (!nearest || distance < nearest.distance)) {
+              nearest = { id: stem.id, distance };
+            }
+          }
+          if (nearest) {
+            return { type: 'flower', id: nearest.id };
           }
           const placement = placementFromRay(THREE, styleRef.current, raycaster.ray);
           return placement ? { type: 'surface', placement } : { type: 'empty' };
