@@ -1,0 +1,18 @@
+export const STUDIO_TAGLINE = 'Flowers & Gift Studio';
+
+export interface StudioLocation {
+  name: string;
+  /** Short note on when or how this location is used. */
+  note?: string;
+}
+
+export const STUDIO_LOCATIONS: StudioLocation[] = [
+  { name: 'Ruko Natura Square E.30' },
+  { name: 'ITS Surabaya', note: 'Monday–Thursday' },
+  { name: 'Waru', note: 'Pick-up point' },
+];
+
+export const CONTACT_LINK = {
+  href: 'https://linktr.ee/PerennialHaven',
+  label: 'linktr.ee/PerennialHaven',
+} as const;
